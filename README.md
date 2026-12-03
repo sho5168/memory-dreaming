@@ -37,17 +37,19 @@
 
 プラグインは時刻を持たない。デスクトップアプリの定期実行に、依頼文「`dreaming の手順で夜間の整理をして`」を毎日3:00（既定）で登録する。**夜間の定期実行は1台のPCだけに設定する**（複数のPCで同時に整理すると、同期の競合ができる）。作り方・許可・確かめ方は [docs/scheduling.md](docs/scheduling.md)。
 
-## 注意：one-memory と重なる
+## one-memory との関係（入れ子）
 
-one-memory がまだ自前の `dreaming` スキルを持つ版では、両方を入れると同じ名前の手順書が2つ並ぶ。どちらが呼ばれるか分からなくなるので、**どちらか一方にする**（one-memory が dreaming を手放した版なら、このプラグインを足せばよい）。夜間の定期実行も、重ねて作らない。
+**one-memory は、このプラグインの `dreaming` スキルとスクリプトを同梱している**（one-memory ＝ memory-dreaming ＋ それ以外）。one-memory を使う人は、このプラグインを入れなくてよい。夜間の整理だけがほしい人が、このプラグインを単体で入れる。**どちらか一方だけ入れる**（両方入れると同じ名前の `dreaming` スキルが2つ並ぶ。その場合は memory-dreaming を外す）。夜間の定期実行も、重ねて作らない。
+
+**このリポジトリが正本**。`dreaming` の手順書と、ここにあるスクリプトは、ここで直す。one-memory へは、one-memory のチェックアウトで `python tools/sync_dreaming.py --from <このリポジトリのパス>` を実行して写す（one-memory 側で直接直さない）。
 
 ## 構成
 
 | パス | 内容 |
 |---|---|
 | `skills/dreaming/SKILL.md` | 夜間の整理の手順書 |
-| `skills/dreaming/references/` | 読み書きの作法（`memory-conventions.md`）と目次の形式（`memory-index.md`）。one-memory の手順書の複製 |
-| `scripts/` | 手順書が呼ぶ道具（標準ライブラリだけ）。one-memory の同名のスクリプトが出どころ |
+| `skills/dreaming/references/` | 読み書きの作法（`memory-conventions.md`）と目次の形式（`memory-index.md`）。one-memory の手順書と同じ内容 |
+| `scripts/` | 手順書が呼ぶ道具（標準ライブラリだけ）。正本はここ（one-memory へ同梱される） |
 | `templates/`・`examples/sample-vault/` | テストが使う最小の雛形と見本（架空の記憶フォルダ） |
 | `docs/scheduling.md` | 定期実行の設定 |
 
@@ -57,7 +59,7 @@ one-memory がまだ自前の `dreaming` スキルを持つ版では、両方を
 python -X utf8 -m unittest discover -s tests -v
 ```
 
-`scripts/` は one-memory から取り込んだもの。one-memory 側で直したら、ここへも同じ変更を入れる（逆も同じ）。
+`skills/dreaming/` と `scripts/` の正本はこのリポジトリ。ここで直してから、one-memory で `tools/sync_dreaming.py` を実行して同梱分を更新する。
 
 ## ライセンス
 
