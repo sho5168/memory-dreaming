@@ -31,7 +31,8 @@ class HomeCase(unittest.TestCase):
     def write(self, rel, text, old=True):
         p = self.memory / rel
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(text, encoding='utf-8', newline='\n')
+        with open(str(p), 'w', encoding='utf-8', newline='\n') as f:
+            f.write(text)
         if old:
             os.utime(str(p), (OLD, OLD))
         return p
