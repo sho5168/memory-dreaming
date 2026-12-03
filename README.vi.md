@@ -83,7 +83,7 @@ Hook không thay đổi gì (khi kết thúc phiên chỉ ghi lại thời đi�
 
 ## Chạy mỗi đêm (tùy chọn)
 
-Không bắt buộc. Chỉ dùng nếu bạn muốn kiểm tra và kế hoạch được chuẩn bị khi ngủ, sáng ra chờ bạn phê duyệt. Plugin không có đồng hồ riêng, hãy gọi từ tác vụ định kỳ của Claude Code hoặc cron. Đêm Mac đóng nắp sẽ bị bỏ qua và bù lại khi máy thức dậy lần sau. Xem [docs/scheduling.md](docs/scheduling.md).
+Không bắt buộc. Chỉ dùng nếu bạn muốn kiểm tra và kế hoạch được chuẩn bị khi ngủ, sáng ra chờ bạn phê duyệt. Plugin không có đồng hồ riêng, hãy gọi từ tác vụ định kỳ của Claude Code hoặc cron. Đêm máy tính đóng nắp hoặc ngủ sẽ bị bỏ qua và bù lại khi máy thức dậy lần sau. Xem [docs/scheduling.md](docs/scheduling.md).
 
 ## Quan hệ với one-memory
 

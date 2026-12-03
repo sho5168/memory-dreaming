@@ -83,7 +83,7 @@ Les hooks ne modifient rien (à la fin de session, ils notent seulement l’heur
 
 ## Exécution chaque nuit (facultatif)
 
-Ce n’est pas obligatoire. À utiliser seulement si vous voulez que le contrôle et le plan soient prêts pendant votre sommeil, avec l’approbation qui attend le matin. Le plugin n’a pas d’horloge propre : appelez-le depuis une tâche planifiée de Claude Code ou depuis cron. Une nuit où le Mac est fermé est sautée et il rattrape au prochain réveil. Voir [docs/scheduling.md](docs/scheduling.md).
+Ce n’est pas obligatoire. À utiliser seulement si vous voulez que le contrôle et le plan soient prêts pendant votre sommeil, avec l’approbation qui attend le matin. Le plugin n’a pas d’horloge propre : appelez-le depuis une tâche planifiée de Claude Code ou depuis cron. Une nuit où l’ordinateur est fermé ou en veille est sautée et il rattrape au prochain réveil. Voir [docs/scheduling.md](docs/scheduling.md).
 
 ## Lien avec one-memory
 

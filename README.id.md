@@ -83,7 +83,7 @@ Hook tidak mengubah apa pun (saat sesi berakhir hanya mencatat waktu). Perapiann
 
 ## Jalankan tiap malam (opsional)
 
-Tidak wajib. Pakai hanya jika Anda ingin pemeriksaan dan rencana disiapkan saat tidur, dengan persetujuan menunggu di pagi hari. Plugin tidak punya jam sendiri, jadi panggil dari tugas terjadwal Claude Code atau cron. Malam saat Mac tertutup dilewati dan dikejar saat bangun berikutnya. Lihat [docs/scheduling.md](docs/scheduling.md).
+Tidak wajib. Pakai hanya jika Anda ingin pemeriksaan dan rencana disiapkan saat tidur, dengan persetujuan menunggu di pagi hari. Plugin tidak punya jam sendiri, jadi panggil dari tugas terjadwal Claude Code atau cron. Malam saat komputer tertutup atau tidur dilewati dan dikejar saat bangun berikutnya. Lihat [docs/scheduling.md](docs/scheduling.md).
 
 ## Hubungan dengan one-memory
 

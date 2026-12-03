@@ -83,7 +83,7 @@ Los hooks no cambian nada (al cerrar la sesión solo anotan la hora). El orden e
 
 ## Ejecución nocturna (opcional)
 
-No es obligatoria. Úsala solo si quieres tener la revisión y el plan listos mientras duermes, con la aprobación esperando por la mañana. El plugin no tiene reloj propio, así que llámalo desde una tarea programada de Claude Code o desde cron. Una noche con el Mac cerrado se omite y se pone al día la próxima vez que despierte. Consulta [docs/scheduling.md](docs/scheduling.md).
+No es obligatoria. Úsala solo si quieres tener la revisión y el plan listos mientras duermes, con la aprobación esperando por la mañana. El plugin no tiene reloj propio, así que llámalo desde una tarea programada de Claude Code o desde cron. Una noche con el ordenador cerrado o suspendido se omite y se pone al día la próxima vez que despierte. Consulta [docs/scheduling.md](docs/scheduling.md).
 
 ## Relación con one-memory
 
