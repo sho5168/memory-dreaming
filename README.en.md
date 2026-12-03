@@ -37,17 +37,19 @@ Then ask "`dreaming の手順で夜間の整理をして`" to run it once. Manif
 
 The plugin has no clock. Register the request text `dreaming の手順で夜間の整理をして` with your desktop app's scheduled tasks, daily at 3:00 by default. **Schedule it on one machine only**: running it on several machines at once creates sync conflicts. See [docs/scheduling.md](docs/scheduling.md) (Japanese).
 
-## Caution: overlap with one-memory
+## Relationship with one-memory (nested)
 
-If your version of one-memory still ships its own `dreaming` skill, installing both puts two skills with the same name side by side, and it is unclear which one runs. Use only one of them (once one-memory drops its copy, simply add this plugin). Do not create two nightly schedules either.
+**one-memory bundles this plugin's `dreaming` skill and scripts** (one-memory = memory-dreaming + the rest), so one-memory users do not need this plugin. Install this one on its own only if you just want the nightly pass. **Install only one of the two**: with both, two `dreaming` skills sit side by side (if so, uninstall memory-dreaming). Do not create two nightly schedules either.
+
+**This repository is the source of truth.** Fix the dreaming skill and the scripts here, then sync them into one-memory by running `python tools/sync_dreaming.py --from <path to this repo>` in a one-memory checkout (do not edit the vendored copies in one-memory directly).
 
 ## Layout
 
 | Path | Contents |
 |---|---|
 | `skills/dreaming/SKILL.md` | The nightly procedure |
-| `skills/dreaming/references/` | Copies of one-memory's `memory-conventions` and `memory-index` guides |
-| `scripts/` | Tools the procedure calls (stdlib only); originate from the same-named scripts in one-memory |
+| `skills/dreaming/references/` | The `memory-conventions` and `memory-index` guides (same content as in one-memory) |
+| `scripts/` | Tools the procedure calls (stdlib only); source of truth here (bundled into one-memory) |
 | `templates/`, `examples/sample-vault/` | Minimal fixtures used by the tests (a fictional memory folder) |
 | `docs/scheduling.md` | Scheduling guide |
 
@@ -57,7 +59,7 @@ If your version of one-memory still ships its own `dreaming` skill, installing b
 python -X utf8 -m unittest discover -s tests -v
 ```
 
-`scripts/` is imported from one-memory. When a script is fixed in one place, apply the same change to the other.
+`skills/dreaming/` and `scripts/` originate here. Fix them here, then run `tools/sync_dreaming.py` in one-memory to update the bundled copies.
 
 ## License
 
