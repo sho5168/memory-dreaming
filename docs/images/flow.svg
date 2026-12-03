@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="250" viewBox="0 0 960 250" role="img" aria-labelledby="t d" font-family="-apple-system, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', Meiryo, Helvetica, Arial, sans-serif">
 <title id="t">Memory care flow</title>
-<desc id="d">Claude Code memory, then health check, then plan, then approve, then apply. A backup is taken before applying, and retired notes are moved to archive and never deleted.</desc>
+<desc id="d">Claude Code memory, then check, then plan, then approve, then apply. A backup is taken before applying, and retired notes are moved to archive and never deleted.</desc>
 <style>
 :root{--bg:#f6f5f1;--fg:#1f1f1f;--muted:#6b6b6b;--line:#555;--sp:#e9e6f3;--sg:#e3f0e6;--sr:#f6e2de;--ac:#3f3470}
 @media (prefers-color-scheme: dark){:root{--bg:#17181c;--fg:#ececec;--muted:#a3a3a3;--line:#9a9a9a;--sp:#2b2742;--sg:#1f3326;--sr:#3a2422;--ac:#b9aef0}}
@@ -15,8 +15,8 @@ text{fill:var(--fg)} .m{fill:var(--muted)} .b{font-weight:700}
 <text x="112" y="158" font-size="12" text-anchor="middle">MEMORY.md + topics</text>
 <line x1="198" y1="125" x2="224" y2="125" stroke="var(--line)" stroke-width="2.5" stroke-linecap="round" marker-end="url(#ar)"/>
 <rect x="228" y="70" width="164" height="110" rx="12" fill="var(--sp)" stroke="var(--line)" stroke-width="2"/>
-<text x="310" y="108" font-size="17" text-anchor="middle" class="b">健康診断</text>
-<text x="310" y="132" font-size="13" text-anchor="middle" class="m">Health check</text>
+<text x="310" y="108" font-size="17" text-anchor="middle" class="b">点検</text>
+<text x="310" y="132" font-size="13" text-anchor="middle" class="m">Check</text>
 <text x="310" y="158" font-size="12" text-anchor="middle">numbers, read-only</text>
 <line x1="396" y1="125" x2="422" y2="125" stroke="var(--line)" stroke-width="2.5" stroke-linecap="round" marker-end="url(#ar)"/>
 <rect x="426" y="70" width="164" height="110" rx="12" fill="var(--sp)" stroke="var(--line)" stroke-width="2"/>

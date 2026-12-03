@@ -22,7 +22,7 @@ Claude Code 自身の組み込みメモリ（auto memory: `~/.claude/projects/<p
 ## 構成
 
 - `scripts/claude_memory.py` メモリの場所・目次とトピックファイルの読み取り
-- `scripts/memory_health.py` 健康診断（読み取り専用。JSON と短い日本語）
+- `scripts/memory_check.py` 点検（読み取り専用。JSON と短い日本語）
 - `scripts/memory_backup.py` 控え（新しい N 件を残す）
 - `scripts/memory_apply.py` 承認された計画の適用（dry-run が既定）
 - `skills/dream/SKILL.md` 手順書

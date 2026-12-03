@@ -13,7 +13,7 @@
 
 ## What it does
 
-![Flow: Claude Code memory, health check, plan, approve, apply. A backup is taken before applying and old notes move to archive](docs/images/flow.svg)
+![Flow: Claude Code memory, check, plan, approve, apply. A backup is taken before applying and old notes move to archive](docs/images/flow.svg)
 
 At startup Claude Code reads only the first 200 lines or 25KB of `MEMORY.md`. As memory grows, stale notes and duplicates push the index past that limit and good memories get dropped. The `dream` skill tidies it in this order.
 
@@ -23,7 +23,7 @@ At startup Claude Code reads only the first 200 lines or 25KB of `MEMORY.md`. As
 - **Apply**: it takes a backup first, then writes. Files are never deleted; they move to `archive/`
 - **Nightly run**: while you sleep it makes the check and the plan, then waits for your approval in the morning
 
-Claude Code also has a built-in way to consolidate memory. This plugin differs in four ways: scheduled runs, safety (backup, diffs, never deleting), a health report with numbers, and approval by default.
+Claude Code also has a built-in way to consolidate memory. This plugin differs in four ways: scheduled runs, safety (backup, diffs, never deleting), a numeric check report, and approval by default.
 
 ## Safety promises
 
@@ -53,7 +53,7 @@ Claude Code also has a built-in way to consolidate memory. This plugin differs i
 /plugin install memory-dreaming@memory-dreaming
 ```
 
-After installing, say "tidy my memory" and it starts with a health check. For the check alone, run `python scripts/memory_health.py`. Python 3.9 or later (standard library only; nothing else to install).
+After installing, say "tidy my memory" and it starts with a check. For the check alone, run `python scripts/memory_check.py`. Python 3.9 or later (standard library only; nothing else to install).
 
 ## Run it every night
 
@@ -68,7 +68,7 @@ If you want a full memory folder (diary, decision log, profile and more), use [o
 | Path | Contents |
 |---|---|
 | `skills/dream/SKILL.md` | The procedure (check, plan, approve, apply) |
-| `scripts/` | The tools (standard library only): locating memory, health check, backup, apply |
+| `scripts/` | The tools (standard library only): locating memory, check, backup, apply |
 | `docs/scheduling.md` | Setting up the nightly run |
 
 ## Development

@@ -13,7 +13,7 @@
 
 ## Ce que ça fait
 
-![Flux : mémoire de Claude Code, contrôle de santé, plan, approbation, application. Une sauvegarde est faite avant d'appliquer et les vieilles notes vont dans archive](docs/images/flow.svg)
+![Flux : mémoire de Claude Code, contrôle, plan, approbation, application. Une sauvegarde est faite avant d'appliquer et les vieilles notes vont dans archive](docs/images/flow.svg)
 
 Au démarrage, Claude Code ne lit que les 200 premières lignes ou 25KB de `MEMORY.md`. Quand la mémoire grossit, les notes périmées et les doublons repoussent l'index au-delà de cette limite et de bons souvenirs sont perdus. La skill `dream` range dans cet ordre.
 
@@ -23,7 +23,7 @@ Au démarrage, Claude Code ne lit que les 200 premières lignes ou 25KB de `MEMO
 - **Appliquer** : sauvegarde d'abord, puis écrit. Les fichiers ne sont jamais supprimés ; ils vont dans `archive/`
 - **Exécution nocturne** : pendant que vous dormez, elle fait le contrôle et le plan, puis attend votre approbation le matin
 
-Claude Code propose aussi une consolidation intégrée de la mémoire. Ce plugin s'en distingue sur quatre points : exécution planifiée, sécurité (sauvegarde, diffs, jamais de suppression), rapport de santé chiffré et approbation par défaut.
+Claude Code propose aussi une consolidation intégrée de la mémoire. Ce plugin s'en distingue sur quatre points : exécution planifiée, sécurité (sauvegarde, diffs, jamais de suppression), rapport de contrôle chiffré et approbation par défaut.
 
 ## Engagements de sécurité
 
@@ -53,7 +53,7 @@ Claude Code propose aussi une consolidation intégrée de la mémoire. Ce plugin
 /plugin install memory-dreaming@memory-dreaming
 ```
 
-Une fois installé, dites « range ma mémoire » et il commence par un contrôle de santé. Pour le contrôle seul, lancez `python scripts/memory_health.py`. Python 3.9 ou supérieur (bibliothèque standard uniquement ; rien d'autre à installer).
+Une fois installé, dites « range ma mémoire » et il commence par un contrôle. Pour le contrôle seul, lancez `python scripts/memory_check.py`. Python 3.9 ou supérieur (bibliothèque standard uniquement ; rien d'autre à installer).
 
 ## L'exécuter chaque nuit
 

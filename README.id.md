@@ -13,7 +13,7 @@
 
 ## Fungsinya
 
-![Alur: memori Claude Code, pemeriksaan kesehatan, rencana, persetujuan, penerapan. Cadangan dibuat sebelum menerapkan dan catatan lama dipindah ke archive](docs/images/flow.svg)
+![Alur: memori Claude Code, pemeriksaan, rencana, persetujuan, penerapan. Cadangan dibuat sebelum menerapkan dan catatan lama dipindah ke archive](docs/images/flow.svg)
 
 Saat mulai, Claude Code hanya membaca 200 baris pertama atau 25KB dari `MEMORY.md`. Saat memori membesar, catatan lama dan duplikat mendorong indeks melewati batas itu dan ingatan penting terbuang. Skill `dream` merapikannya dengan urutan berikut.
 
@@ -23,7 +23,7 @@ Saat mulai, Claude Code hanya membaca 200 baris pertama atau 25KB dari `MEMORY.m
 - **Terapkan**: membuat cadangan dulu, lalu menulis. Berkas tidak pernah dihapus; dipindah ke `archive/`
 - **Jalan tiap malam**: saat Anda tidur, ia membuat pemeriksaan dan rencana, lalu menunggu persetujuan Anda di pagi hari
 
-Claude Code juga punya cara bawaan untuk merapikan memori. Plugin ini berbeda dalam empat hal: eksekusi terjadwal, keamanan (cadangan, diff, tidak pernah menghapus), laporan kesehatan berangka, dan persetujuan sebagai default.
+Claude Code juga punya cara bawaan untuk merapikan memori. Plugin ini berbeda dalam empat hal: eksekusi terjadwal, keamanan (cadangan, diff, tidak pernah menghapus), laporan pemeriksaan berangka, dan persetujuan sebagai default.
 
 ## Janji keamanan
 
@@ -53,7 +53,7 @@ Claude Code juga punya cara bawaan untuk merapikan memori. Plugin ini berbeda da
 /plugin install memory-dreaming@memory-dreaming
 ```
 
-Setelah dipasang, katakan "rapikan memori saya" dan ia mulai dengan pemeriksaan kesehatan. Untuk pemeriksaan saja, jalankan `python scripts/memory_health.py`. Python 3.9 atau lebih baru (hanya pustaka standar; tidak ada yang perlu dipasang lagi).
+Setelah dipasang, katakan "rapikan memori saya" dan ia mulai dengan pemeriksaan. Untuk pemeriksaan saja, jalankan `python scripts/memory_check.py`. Python 3.9 atau lebih baru (hanya pustaka standar; tidak ada yang perlu dipasang lagi).
 
 ## Jalankan tiap malam
 

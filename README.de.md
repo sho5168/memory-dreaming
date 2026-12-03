@@ -13,7 +13,7 @@
 
 ## Was es tut
 
-![Ablauf: Claude-Code-Speicher, Gesundheitsprüfung, Plan, Freigabe, Anwendung. Vor dem Anwenden wird gesichert, alte Notizen wandern nach archive](docs/images/flow.svg)
+![Ablauf: Claude-Code-Speicher, Prüfung, Plan, Freigabe, Anwendung. Vor dem Anwenden wird gesichert, alte Notizen wandern nach archive](docs/images/flow.svg)
 
 Beim Start liest Claude Code nur die ersten 200 Zeilen oder 25KB von `MEMORY.md`. Wächst der Speicher, verdrängen veraltete Notizen und Duplikate den Index über diese Grenze hinaus, und wichtige Erinnerungen gehen verloren. Der Skill `dream` räumt in dieser Reihenfolge auf.
 
@@ -23,7 +23,7 @@ Beim Start liest Claude Code nur die ersten 200 Zeilen oder 25KB von `MEMORY.md`
 - **Anwenden**: Erst wird gesichert, dann geschrieben. Dateien werden nie gelöscht; sie wandern nach `archive/`
 - **Nächtlicher Lauf**: Während Sie schlafen, entstehen Prüfung und Plan, und morgens wartet es auf Ihre Freigabe
 
-Claude Code hat auch eine eingebaute Funktion zum Zusammenfassen des Speichers. Dieses Plugin unterscheidet sich in vier Punkten: geplante Läufe, Sicherheit (Sicherung, Diffs, nie löschen), ein Gesundheitsbericht mit Zahlen und Freigabe als Standard.
+Claude Code hat auch eine eingebaute Funktion zum Zusammenfassen des Speichers. Dieses Plugin unterscheidet sich in vier Punkten: geplante Läufe, Sicherheit (Sicherung, Diffs, nie löschen), ein Prüfbericht mit Zahlen und Freigabe als Standard.
 
 ## Sicherheitsversprechen
 
@@ -53,7 +53,7 @@ Claude Code hat auch eine eingebaute Funktion zum Zusammenfassen des Speichers. 
 /plugin install memory-dreaming@memory-dreaming
 ```
 
-Nach der Installation sagen Sie „Räum meinen Speicher auf“, und es beginnt mit der Gesundheitsprüfung. Nur für die Prüfung führen Sie `python scripts/memory_health.py` aus. Python 3.9 oder neuer (nur Standardbibliothek; nichts weiter zu installieren).
+Nach der Installation sagen Sie „Räum meinen Speicher auf“, und es beginnt mit der Prüfung. Nur für die Prüfung führen Sie `python scripts/memory_check.py` aus. Python 3.9 oder neuer (nur Standardbibliothek; nichts weiter zu installieren).
 
 ## Jede Nacht ausführen
 
