@@ -1,6 +1,6 @@
 {
   "name": "memory-dreaming",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "one-memory で作った記憶フォルダを、夜のあいだに整える。日記の書き忘れを拾い直し、学びを記憶フォルダへ移し、重複・肥大・矛盾を点検して、目次と索引を作り直す（夜間の整理＝ドリーミング）。",
   "license": "MIT",
   "author": {
