@@ -110,7 +110,44 @@ class Check(HomeCase):
         self.write('a.md', topic('a', 'tests', 'feedback', 'Always mock the database in the integration tests for the billing service.'))
         self.write('b.md', topic('b', 'tests', 'feedback', 'Never mock the database in the integration tests for the billing service, to avoid drift.'))
         r = self.report()
-        self.assertEqual(len(r['contradiction_candidates']) + len(r['duplicates']), 1)
+        self.assertEqual(len(r['contradiction_candidates']), 1)
+        self.assertEqual(r['duplicates'], [])
+        self.assertEqual(r['counts']['issues'], 1)
+
+    def test_contradiction_same_text_with_negation(self):
+        cases = [('Always mock the database in the integration tests for the billing service.',
+                  'Never mock the database in the integration tests for the billing service.'),
+                 ('結合テストではデータベースをモックする。請求サービスの検証では必ずそうする。',
+                  '結合テストではデータベースをモックしない。請求サービスの検証では必ずそうする。')]
+        for a, b in cases:
+            with self.subTest(a=a):
+                self.write('MEMORY.md', '- [A](a.md)\n- [B](b.md)\n')
+                self.write('a.md', topic('a', 'tests', 'feedback', a))
+                self.write('b.md', topic('b', 'tests', 'feedback', b))
+                r = self.report()
+                self.assertEqual([c['files'] for c in r['contradiction_candidates']], [['a.md', 'b.md']])
+                self.assertEqual(r['duplicates'], [])
+                self.assertEqual(r['counts']['issues'], 1)
+
+    def test_non_string_frontmatter_values_do_not_crash(self):
+        self.write('MEMORY.md', '- [A](a.md)\n')
+        self.write('a.md', '---\nname: a\ndescription:\n  Note: x\ntype:\n  Note: y\n---\nbody text\n')
+        self.write('b.md', topic('b', 'd', 'user', 'other body'))
+        r = self.report()
+        fields = {m['file']: m for m in r['frontmatter_issues']}
+        self.assertEqual(fields['a.md']['problem'], 'missing_fields')
+        self.assertEqual(fields['a.md']['fields'], ['description', 'type'])
+        self.assertIn('a.md', mh.render_text(r))
+
+    def test_issue_count_uses_truncated_contradictions(self):
+        n = 25
+        for i in range(n):
+            self.write('p%d.md' % i, topic('p', 'tests', 'feedback', 'Always mock the database in integration tests for service.'))
+        self.write('q.md', topic('q', 'tests', 'feedback', 'Never mock the database in integration tests for service.'))
+        self.write('MEMORY.md', ''.join('- [x](p%d.md)\n' % i for i in range(n)) + '- [q](q.md)\n')
+        r = self.report()
+        self.assertEqual(len(r['contradiction_candidates']), 20)
+        self.assertEqual(r['counts']['issues'], len(r['duplicates']) + 20)
 
     def test_active_detection_and_claude_md(self):
         self.write('MEMORY.md', '- [A](a.md)\n')

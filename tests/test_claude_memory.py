@@ -1,5 +1,6 @@
 import json
 import os
+import time
 import unittest
 
 from helpers import HomeCase, topic
@@ -81,6 +82,12 @@ class Parse(HomeCase):
         old = self.write('a.md', 'x')
         new = self.write('b.md', 'y', old=False)
         self.assertEqual(cm.recently_modified([old, new]), [str(new)])
+
+    def test_future_mtime_is_not_recent(self):
+        p = self.write('f.md', 'x')
+        future = time.time() + 3600
+        os.utime(str(p), (future, future))
+        self.assertEqual(cm.recently_modified([p]), [])
 
 
 if __name__ == '__main__':

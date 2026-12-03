@@ -50,9 +50,14 @@ def similarity(a, b):
     return jac, difflib.SequenceMatcher(None, a, b, autojunk=False).ratio()
 
 
+def _str(value):
+    """frontmatter の値が入れ子（辞書）などでも、文字列だけを返す。"""
+    return value if isinstance(value, str) else ''
+
+
 def file_text(info):
     front = info['frontmatter'] or {}
-    return ' '.join([front.get('name', ''), front.get('description', ''), info['body']])
+    return ' '.join([_str(front.get('name')), _str(front.get('description')), info['body']])
 
 
 def newest_date(text):
@@ -103,11 +108,12 @@ def analyze(memory_dir, today=None, now=None, claude_md=None):
         if front is None:
             missing.append({'file': rel, 'problem': 'no_frontmatter'})
             continue
-        lacks = [k for k in ('name', 'description', 'type') if not front.get(k)]
+        lacks = [k for k in ('name', 'description', 'type') if not _str(front.get(k))]
         if lacks:
             missing.append({'file': rel, 'problem': 'missing_fields', 'fields': lacks})
-        if front.get('type') and front['type'] not in cm.VALID_TYPES:
-            missing.append({'file': rel, 'problem': 'invalid_type', 'type': front['type']})
+        typ = _str(front.get('type'))
+        if typ and typ not in cm.VALID_TYPES:
+            missing.append({'file': rel, 'problem': 'invalid_type', 'type': typ})
     report['frontmatter_issues'] = missing
 
     report['oversized'] = [
@@ -127,13 +133,15 @@ def analyze(memory_dir, today=None, now=None, claude_md=None):
     for i, a in enumerate(names):
         for b in names[i + 1:]:
             jac, ratio = similarity(toks[a], toks[b])
-            if ratio >= NEAR_DUPLICATE_RATIO:
+            # 否定の有無だけが違う（ほぼ同じ文で片方だけ否定）なら、重複ではなく矛盾の候補にする
+            if jac >= 0.3 and bool(_NEGATION.search(file_text(files[a]))) != bool(_NEGATION.search(file_text(files[b]))):
+                contra.append({'files': [a, b], 'overlap': round(jac, 3)})
+            elif ratio >= NEAR_DUPLICATE_RATIO:
                 dups.append({'files': [a, b], 'similarity': round(ratio, 3),
                              'kind': 'duplicate' if ratio >= DUPLICATE_RATIO else 'near_duplicate'})
-            elif jac >= 0.3 and bool(_NEGATION.search(file_text(files[a]))) != bool(_NEGATION.search(file_text(files[b]))):
-                contra.append({'files': [a, b], 'overlap': round(jac, 3)})
     report['duplicates'] = sorted(dups, key=lambda x: -x['similarity'])
     report['contradiction_candidates'] = sorted(contra, key=lambda x: -x['overlap'])[:20]
+    contra = report['contradiction_candidates']
 
     recent = cm.recently_modified(cm.all_files(memory_dir), now=now)
     report['recently_modified'] = sorted(Path(p).relative_to(memory_dir).as_posix() for p in recent)

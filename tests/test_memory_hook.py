@@ -122,6 +122,37 @@ class SessionStart(HookCase):
         text = json.loads(self.start())['hookSpecificOutput']['additionalContext']
         self.assertIn('承認待ち', text)
 
+    def make_pending(self):
+        pend = self.config / 'memory-dreaming' / 'pending'
+        pend.mkdir(parents=True, exist_ok=True)
+        (pend / '-work-demo.json').write_text('{}', encoding='utf-8')
+
+    def test_pending_only_has_no_zero_findings_sentence(self):
+        healthy(self)
+        self.start()
+        self.make_pending()
+        text = json.loads(self.start())['hookSpecificOutput']['additionalContext']
+        self.assertIn('承認待ち', text)
+        self.assertNotIn('0 種類', text)
+        self.assertNotIn('（）', text)
+
+    def test_pending_in_auto_mode_asks_for_approval_not_auto_apply(self):
+        broken(self)
+        self.make_pending()
+        (self.config / 'memory-dreaming' / 'settings.json').write_text('{"mode": "auto"}', encoding='utf-8')
+        text = json.loads(self.start())['hookSpecificOutput']['additionalContext']
+        self.assertIn('承認を取る', text)
+        self.assertNotIn('安全な変更だけを適用する', text)
+
+    def test_last_check_not_recorded_when_not_analyzed(self):
+        healthy(self)
+        self.start()
+        first = self.state()['projects']['-work-demo']['last_check']
+        self.make_pending()
+        with mock.patch.object(hook.mc, 'analyze', side_effect=AssertionError('no analyze')):
+            self.start()  # 点検は間引かれる。時刻は更新しない
+        self.assertEqual(self.state()['projects']['-work-demo']['last_check'], first)
+
     def test_project_found_via_transcript_path(self):
         broken(self)
         tp = str(self.config / 'projects' / '-work-demo' / 'abc.jsonl')
@@ -175,6 +206,20 @@ class SessionEnd(HookCase):
 
 
 class Script(unittest.TestCase):
+    def test_runs_with_safe_path(self):
+        import subprocess
+        env = dict(os.environ, PYTHONSAFEPATH='1')
+        p = subprocess.run([sys.executable, str(ROOT / 'scripts' / 'memory_hook.py'), 'session-start'],
+                           input=b'{"cwd": "/nowhere"}', stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                           env=env, cwd=str(ROOT / 'tests'))
+        self.assertEqual(p.returncode, 0)
+        self.assertEqual(p.stderr, b'')
+        code = ('import runpy, sys; sys.argv = ["memory_hook.py"]; '
+                'runpy.run_path(%r, run_name="not_main"); print("imported")' % str(ROOT / 'scripts' / 'memory_hook.py'))
+        q = subprocess.run([sys.executable, '-c', code], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                           env=env, cwd=str(ROOT / 'tests'))
+        self.assertEqual(q.stdout.strip(), b'imported', q.stderr)
+
     def test_runs_as_a_script_and_exits_zero(self):
         import subprocess
         p = subprocess.run([sys.executable, str(ROOT / 'scripts' / 'memory_hook.py'), 'session-start'],

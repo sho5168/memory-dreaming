@@ -17,8 +17,9 @@ import tempfile
 import time
 from pathlib import Path
 
-import claude_memory as cm
-import memory_check as mc
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # PYTHONSAFEPATH=1 でも同じフォルダの部品を読めるように
+import claude_memory as cm  # noqa: E402
+import memory_check as mc  # noqa: E402
 
 THROTTLE_HOURS = 20
 MAX_TOPIC_FILES = 150          # これを超えるメモリは重い点検をせず、目次の上限だけ見る
@@ -160,7 +161,16 @@ def findings(report):
 def build_context(items, mode, pending):
     total = len(items)
     top = '、'.join(text for _, text in items[:3])
-    parts = ['[memory-dreaming] Claude Code のメモリに気になる点が %d 種類ある（%s）。' % (total, top)]
+    parts = []
+    if pending:
+        # 承認待ちの計画は、mode が auto でも必ず承認を取る（自動適用の指示は出さない）
+        if total:
+            parts.append('[memory-dreaming] Claude Code のメモリに気になる点が %d 種類ある（%s）。' % (total, top))
+        else:
+            parts.append('[memory-dreaming]')
+        parts.append('定期実行が作った承認待ちの計画がある（%s）。dream スキルで差分を見せ、承認を取る。承認なしでは適用しない。' % pending)
+        return ' '.join(parts)[:MAX_CONTEXT_CHARS]
+    parts.append('[memory-dreaming] Claude Code のメモリに気になる点が %d 種類ある（%s）。' % (total, top))
     if mode == 'auto':
         parts.append('設定は auto。いまの依頼が一段落したら、dream スキルの手順で点検し、安全な変更だけを適用する'
                      '（統合・目次の短縮・リンク切れの修正・frontmatter の補完。矛盾の解決はしない。控えと archive は必ず使う）。'
@@ -168,8 +178,6 @@ def build_context(items, mode, pending):
     else:
         parts.append('利用者の依頼を妨げず、区切りのよいところで一言だけ「メモリを整理しましょうか」と尋ねる。'
                      '承諾されたら dream スキル（提案モード）で点検から始める。断られたら、その会話では触れない。')
-    if pending:
-        parts.append('定期実行が作った承認待ちの計画がある（%s）。dream スキルで差分を見せ、承認を取る。' % pending)
     text = ' '.join(parts)
     return text[:MAX_CONTEXT_CHARS]
 
@@ -197,19 +205,22 @@ def session_start(event, now=None):
     pending = pend.name if pend.is_file() else None
     if recent_check and not hard and not pending:
         return
-    items, notify = [], False
+    items, notify, evaluated = [], False, False
     if count > MAX_TOPIC_FILES or total > MAX_TOTAL_BYTES:
         # 大きすぎるメモリは、重い点検を避けて目次の上限だけ見る
+        evaluated = True
         if hard:
             items = [(0, '目次 MEMORY.md が上限超過（%d 行・%d バイト）' % (lines, nbytes))]
             notify = True
     elif not recent_check or hard:
         report = mc.analyze(memory_dir, now=now)
         items, notify = findings(report)
-    try:
-        update_project_state(name, last_check=now)
-    except OSError:
-        pass
+        evaluated = True
+    if evaluated:
+        try:
+            update_project_state(name, last_check=now)
+        except OSError:
+            pass
     if notify or pending:
         emit(build_context(items, cm.dream_mode(), pending))
 

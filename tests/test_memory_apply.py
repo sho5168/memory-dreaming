@@ -3,6 +3,8 @@ import json
 import os
 import time
 import unittest
+from datetime import datetime
+from unittest import mock
 from contextlib import redirect_stderr, redirect_stdout
 
 from helpers import HomeCase, topic
@@ -104,10 +106,129 @@ class Apply(HomeCase):
                 ma.run(self.plan(ops))
 
     def test_archive_name_collision(self):
-        self.write('x/b.md', 'other')
-        ops = [{'op': 'archive_file', 'path': 'b.md'}, {'op': 'archive_file', 'path': 'x/b.md'}]
-        ma.run(self.plan(ops), apply=True)
-        self.assertEqual(len(list((self.memory / 'archive').rglob('*.md'))), 2)
+        today = datetime.now().strftime('%Y-%m-%d')
+        self.write('archive/%s/b.md' % today, 'already archived')
+        self.write('b-2.md', 'second')
+        ops = [{'op': 'archive_file', 'path': 'b.md'}, {'op': 'archive_file', 'path': 'b-2.md'}]
+        result = ma.run(self.plan(ops), apply=True)
+        self.assertEqual(result['status'], 'applied')
+        found = {p.name: p.read_text(encoding='utf-8') for p in (self.memory / 'archive' / today).glob('*.md')}
+        self.assertEqual(len(found), 3)
+        self.assertEqual(found['b.md'], 'already archived')
+        self.assertTrue(any('stale' in t for t in found.values()))
+        self.assertTrue(any(t.endswith('second') for t in found.values()))
+
+    def test_snapshot_with_claude_md_allows_user_claude_md_plan(self):
+        claude_md = self.config / 'CLAUDE.md'
+        claude_md.write_text('before', encoding='utf-8')
+        os.utime(str(claude_md), (1_000_000_000, 1_000_000_000))
+        self.assertNotIn(ma.CLAUDE_MD_KEY, ma.snapshot(self.memory))
+        snap = ma.snapshot(self.memory, with_claude_md=True)
+        self.assertEqual(snap[ma.CLAUDE_MD_KEY], ma.sha256_file(claude_md))
+        plan = {'memory_dir': str(self.memory), 'base_hashes': snap,
+                'ops': [{'op': 'write_file', 'target': 'user_claude_md', 'content': 'after'}]}
+        self.assertEqual(ma.run(plan, apply=True)['status'], 'applied')
+        self.assertEqual(claude_md.read_text(encoding='utf-8'), 'after')
+        claude_md.unlink()
+        self.assertIsNone(ma.snapshot(self.memory, with_claude_md=True)[ma.CLAUDE_MD_KEY])
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(ma.main(['snapshot', '--memory-dir', str(self.memory), '--with-claude-md']), 0)
+        self.assertIn(ma.CLAUDE_MD_KEY, json.loads(out.getvalue()))
+
+    def test_bad_project_name_rejected(self):
+        for bad in ('/abs/path', '..', '.', '../x', 'a/b', 'a\\b', 'c:x', '', '   ', 5):
+            with self.subTest(project=bad):
+                plan = self.plan(self.OPS)
+                plan['project'] = bad
+                if bad == '':
+                    continue  # 空は memory_dir の親フォルダ名に戻る
+                with self.assertRaises(ma.PlanError):
+                    ma.run(plan, apply=True)
+        self.assertEqual(mb.list_backups('demo'), [])
+        self.assertFalse((self.config / 'memory-dreaming' / 'backups').exists())
+
+    def test_default_project_from_relative_memory_dir(self):
+        old = os.getcwd()
+        os.chdir(str(self.memory))
+        try:
+            plan = self.plan(self.OPS)
+            del plan['memory_dir']
+            result = ma.run(plan, memory_dir='.', apply=True)
+        finally:
+            os.chdir(old)
+        self.assertEqual(result['status'], 'applied')
+        self.assertEqual(len(mb.list_backups('demo')), 1)
+
+    def test_missing_memory_dir_value(self):
+        for plan_dir in (None, '', '   ', 5):
+            with self.subTest(value=plan_dir), self.assertRaises(ma.PlanError):
+                ma.run({'memory_dir': plan_dir, 'ops': [], 'base_hashes': {}})
+        old = os.getcwd()
+        os.chdir(str(self.memory))  # 空文字が '.' にならないこと
+        try:
+            with self.assertRaises(ma.PlanError):
+                ma.run(self.plan(self.OPS, memory_dir=''))
+        finally:
+            os.chdir(old)
+
+    @unittest.skipIf(os.name == 'nt', 'シンボリックリンクは権限が要る')
+    def test_symlinks_refused(self):
+        outside = self.home / 'outside'
+        outside.mkdir()
+        (outside / 'secret.md').write_text('s', encoding='utf-8')
+        os.symlink(str(outside), str(self.memory / 'link'))
+        os.symlink(str(outside / 'secret.md'), str(self.memory / 'file.md'))
+        for op in ({'op': 'write_file', 'path': 'link/new.md', 'content': 'x'},
+                   {'op': 'write_file', 'path': 'file.md', 'content': 'x'},
+                   {'op': 'archive_file', 'path': 'file.md'},
+                   {'op': 'archive_file', 'path': 'link/secret.md'}):
+            with self.subTest(op=op), self.assertRaises(ma.PlanError):
+                ma.run(self.plan([op]))
+        self.assertEqual((outside / 'secret.md').read_text(encoding='utf-8'), 's')
+        self.assertEqual(list(outside.iterdir()), [outside / 'secret.md'])
+
+    @unittest.skipIf(os.name == 'nt', 'シンボリックリンクは権限が要る')
+    def test_symlinked_archive_dir_refused(self):
+        outside = self.home / 'outside'
+        outside.mkdir()
+        os.symlink(str(outside), str(self.memory / 'archive'))
+        with self.assertRaises(ma.PlanError):
+            ma.run(self.plan([{'op': 'archive_file', 'path': 'b.md'}]))
+        self.assertEqual(list(outside.iterdir()), [])
+
+    def test_case_variants_of_archive_and_index_refused(self):
+        for bad in ('Archive/x.md', 'ARCHIVE/x.md', 'memory.md', 'Memory.MD'):
+            with self.subTest(path=bad), self.assertRaises(ma.PlanError):
+                ma.run(self.plan([{'op': 'write_file', 'path': bad, 'content': 'x'}]))
+        with self.assertRaises(ma.PlanError):
+            ma.run(self.plan([{'op': 'archive_file', 'path': 'memory.md'}]))
+        with self.assertRaises(ma.PlanError):  # update_index と大文字小文字違いの write_file
+            ma.run(self.plan([{'op': 'update_index', 'content': 'x'}, {'op': 'write_file', 'path': 'MEMORY.MD', 'content': 'y'}]))
+        with self.assertRaises(ma.PlanError):  # 大文字小文字違いの二重指定
+            ma.run(self.plan([{'op': 'write_file', 'path': 'c.md', 'content': 'x'},
+                              {'op': 'write_file', 'path': 'C.md', 'content': 'y'}]))
+
+    def test_plan_must_be_object(self):
+        for text in ('[1, 2]', '"x"', 'null', '5'):
+            with self.subTest(text=text):
+                p = self.home / 'plan.json'
+                p.write_text(text, encoding='utf-8')
+                err = io.StringIO()
+                with redirect_stdout(io.StringIO()), redirect_stderr(err):
+                    self.assertEqual(ma.main([str(p), '--memory-dir', str(self.memory)]), 2)
+                self.assertNotIn('Traceback', err.getvalue())
+
+    def test_write_atomic_unique_temp_and_cleanup(self):
+        target = self.memory / 'a.md'
+        with mock.patch.object(ma.os, 'replace', side_effect=OSError('boom')):
+            with self.assertRaises(OSError):
+                ma.write_atomic(target, 'new')
+        self.assertEqual(list(self.memory.glob('*.dream-tmp')), [])
+        self.assertIn('old text', target.read_text(encoding='utf-8'))
+        ma.write_atomic(target, 'ok')
+        self.assertEqual(target.read_text(encoding='utf-8'), 'ok')
+        self.assertEqual(list(self.memory.glob('*.dream-tmp')), [])
 
     def test_user_claude_md_is_backed_up_and_written(self):
         claude_md = self.config / 'CLAUDE.md'
