@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="505" viewBox="0 0 960 505" role="img" aria-labelledby="t d" font-family="-apple-system, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', Meiryo, Helvetica, Arial, sans-serif">
+<title id="t">Nightly pass (dreaming)</title>
+<desc id="d">Six steps in order: 1 backfill missed diary entries from conversation logs, 2 move learnings into the memory folder, 3 clean up (duplicates, split, contradictions, ledger fold, structure check, monthly rollover, sync-conflict merge), 4 write review notes, 5 rebuild index, boot.md and .agent/build/, 6 report.</desc>
+<style>
+:root{--bg:#f6f5f1;--fg:#1f1f1f;--muted:#6b6b6b;--line:#555;--sp:#e9e6f3;--sg:#e3f0e6;--sr:#f6e2de;--card:#ffffff;--ac:#3f3470}
+@media (prefers-color-scheme: dark){:root{--bg:#17181c;--fg:#ececec;--muted:#a3a3a3;--line:#9a9a9a;--sp:#2b2742;--sg:#1f3326;--sr:#3a2422;--card:#23252b;--ac:#b9aef0}}
+text{fill:var(--fg)} .m{fill:var(--muted)} .b{font-weight:700} .ac{fill:var(--ac)}
+.ln{stroke:var(--line);stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<defs><marker id="ar" viewBox="0 0 14 14" refX="11" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 2 L12 7 L2 12" fill="none" stroke="var(--line)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect x="0" y="0" width="960" height="505" rx="16" fill="var(--bg)"/>
+<text x="480" y="44" font-size="24" text-anchor="middle" class="b">夜間の整理（ドリーミング） / Nightly pass</text>
+<text x="480" y="68" font-size="14" text-anchor="middle" class="m">毎晩1回、会話のない時間に。ファイルは消さず、既存の文も落とさない / never deletes files or lines</text>
+<rect x="40" y="100" width="270" height="170" rx="14" fill="var(--sp)" stroke="var(--line)" stroke-width="2.2"/>
+<circle cx="68" cy="130" r="15" fill="var(--ac)"/><text x="68" y="136" font-size="17" text-anchor="middle" class="b" style="fill:#fff">1</text>
+<text x="92" y="130" font-size="21" class="b">拾い直す</text>
+<text x="92" y="151" font-size="14" class="m">Backfill</text>
+<text x="60" y="182" font-size="15">会話ログから、書き忘れを</text>
+<text x="60" y="204" font-size="15">日記の「ログ」節へ補う</text>
+<text x="60" y="226" font-size="15">(diary_backfill.py)</text>
+<rect x="345" y="100" width="270" height="170" rx="14" fill="var(--sp)" stroke="var(--line)" stroke-width="2.2"/>
+<circle cx="373" cy="130" r="15" fill="var(--ac)"/><text x="373" y="136" font-size="17" text-anchor="middle" class="b" style="fill:#fff">2</text>
+<text x="397" y="130" font-size="21" class="b">学びを移す</text>
+<text x="397" y="151" font-size="14" class="m">Move learnings</text>
+<text x="365" y="182" font-size="15">日記のログから</text>
+<text x="365" y="204" font-size="15">profile/ などへ移す</text>
+<text x="365" y="226" font-size="15">私的なことは移さない</text>
+<rect x="650" y="100" width="270" height="170" rx="14" fill="var(--sg)" stroke="var(--line)" stroke-width="2.2"/>
+<circle cx="678" cy="130" r="15" fill="var(--ac)"/><text x="678" y="136" font-size="17" text-anchor="middle" class="b" style="fill:#fff">3</text>
+<text x="702" y="130" font-size="21" class="b">掃除する</text>
+<text x="702" y="151" font-size="14" class="m">Clean up</text>
+<text x="670" y="182" font-size="15">重複・分割・矛盾・台帳の合流</text>
+<text x="670" y="204" font-size="15">構造の点検・決定ログの月送り</text>
+<text x="670" y="226" font-size="15">同期の競合コピーの統合</text>
+<rect x="650" y="290" width="270" height="170" rx="14" fill="var(--sr)" stroke="var(--line)" stroke-width="2.2"/>
+<circle cx="678" cy="320" r="15" fill="var(--ac)"/><text x="678" y="326" font-size="17" text-anchor="middle" class="b" style="fill:#fff">4</text>
+<text x="702" y="320" font-size="21" class="b">確認メモに書く</text>
+<text x="702" y="341" font-size="14" class="m">Review notes</text>
+<text x="670" y="372" font-size="15">矛盾は直さず</text>
+<text x="670" y="394" font-size="15">review-notes.md に書く</text>
+<text x="670" y="416" font-size="15">次の会話で利用者へ聞く</text>
+<rect x="345" y="290" width="270" height="170" rx="14" fill="var(--sg)" stroke="var(--line)" stroke-width="2.2"/>
+<circle cx="373" cy="320" r="15" fill="var(--ac)"/><text x="373" y="326" font-size="17" text-anchor="middle" class="b" style="fill:#fff">5</text>
+<text x="397" y="320" font-size="21" class="b">作り直す</text>
+<text x="397" y="341" font-size="14" class="m">Rebuild</text>
+<text x="365" y="372" font-size="15">目次・.agent/boot.md</text>
+<text x="365" y="394" font-size="15">.agent/build/（索引と要約）</text>
+<text x="365" y="416" font-size="15">失敗しても整理は止めない</text>
+<rect x="40" y="290" width="270" height="170" rx="14" fill="var(--sp)" stroke="var(--line)" stroke-width="2.2"/>
+<circle cx="68" cy="320" r="15" fill="var(--ac)"/><text x="68" y="326" font-size="17" text-anchor="middle" class="b" style="fill:#fff">6</text>
+<text x="92" y="320" font-size="21" class="b">報告</text>
+<text x="92" y="341" font-size="14" class="m">Report</text>
+<text x="60" y="372" font-size="15">移した学び・掃除・確認メモの</text>
+<text x="60" y="394" font-size="15">件数を1ブロックで返す</text>
+<text x="60" y="416" font-size="15">何も無い夜は「変更なし」</text>
+<path d="M310 185 L343 185" class="ln" marker-end="url(#ar)"/>
+<path d="M615 185 L648 185" class="ln" marker-end="url(#ar)"/>
+<path d="M785 272 L785 288" class="ln" marker-end="url(#ar)"/>
+<path d="M648 375 L615 375" class="ln" marker-end="url(#ar)"/>
+<path d="M343 375 L310 375" class="ln" marker-end="url(#ar)"/>
+<text x="480" y="488" font-size="13" text-anchor="middle" class="m">手順書 skills/dreaming/SKILL.md / procedure: skills/dreaming/SKILL.md</text>
+</svg>
