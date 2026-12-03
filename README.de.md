@@ -7,7 +7,7 @@
 
 **Ein Plugin, das den eigenen Speicher von Claude Code sicher aufräumt.** Es prüft mit Zahlen einen zu langen Index, defekte Links, Duplikate, Widersprüche und veraltete Einträge, legt eine Sicherung an und wendet nur die Änderungen an, die Sie freigeben. Nach der Installation prüft es automatisch und meldet sich nur, wenn es nötig ist.
 
-> Für alle ohne Gedächtnisordner (wie one-memory). Es betrifft nur den eingebauten Speicher, den Claude Code selbst schreibt (`~/.claude/projects/<project>/memory/`). Diese Version unterstützt nur Claude Code (Gemini, Codex und Cloud-Apps folgen in späteren Versionen).
+> Für alle ohne Gedächtnisordner (wie one-memory). Es betrifft nur den eingebauten Speicher, den Claude Code selbst schreibt (`~/.claude/projects/<project>/memory/`). Diese Version räumt nur den Speicher von Claude Code auf. Manifeste für Codex, Cursor und Antigravity liegen bei, damit man es dort installieren kann, aufgeräumt wird aber weiterhin nur der Speicher von Claude Code (Gemini und Cloud-Apps folgen in späteren Versionen).
 
 > Hinweis zur Übersetzung: Maßgeblich ist das japanische [README.md](README.md). Dies ist eine Übersetzung und kann hinterherhinken.
 
@@ -17,7 +17,7 @@
 
 Beim Start liest Claude Code nur die ersten 200 Zeilen oder 25KB von `MEMORY.md`. Wächst der Speicher, drängen veraltete Notizen und Duplikate den Index über diese Grenze, und gute Erinnerungen fallen weg. Nach der Installation arbeitet dieses Plugin von selbst.
 
-1. **Prüfung (automatisch)**: Zu Beginn jeder Sitzung prüft das Plugin den Speicher. Sie ist schreibgeschützt und läuft pro Projekt höchstens einmal in 20 Stunden (jedes Mal, wenn der Index über der Grenze liegt). Python zählt Indexlänge, defekte Links, verwaiste Dateien, Duplikate, Widerspruchskandidaten und alte Einträge
+1. **Prüfung (automatisch)**: Zu Beginn jeder Sitzung prüft das Plugin den Speicher. Sie ist schreibgeschützt und läuft pro Projekt höchstens einmal in 20 Stunden (jedes Mal, wenn der Index über der Grenze liegt). Python zählt Indexlänge (über oder nahe der Grenze), defekte Links, Duplikate, verwaiste Dateien, fehlendes Frontmatter und zu große Dateien; das löst den Hinweis aus. Widerspruchskandidaten und alte Einträge gehören nicht zu diesem Hinweis; sie findet die vollständige Prüfung des dream-Skills
 2. **Nachfrage (nur bei Bedarf)**: Nur wenn Aufräumen nötig ist, fragt Claude einmal, an einer natürlichen Pause in Ihrer Anfrage, ob aufgeräumt werden soll. Ist nichts nötig, sagt es nichts
 3. **Plan, dann Freigabe**: Bei Ja entwirft die KI das Zusammenführen von Duplikaten, einen kürzeren Index, das Auslagern von Details in Themendateien und ausgemusterte Notizen und zeigt ein Unified Diff. Widersprüche werden nie eigenmächtig behoben; es fragt Sie. Bis zu Ihrer Freigabe wird nichts geschrieben
 4. **Anwenden**: Zuerst eine Sicherung, dann wird geschrieben. Dateien werden nie gelöscht; sie wandern nach `archive/`

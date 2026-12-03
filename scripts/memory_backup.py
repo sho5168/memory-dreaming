@@ -57,9 +57,9 @@ def backup(memory_dir, project, extra_files=(), keep=DEFAULT_KEEP, now=None):
             (dest / 'extra').mkdir(exist_ok=True)
             shutil.copy2(str(f), str(dest / 'extra' / f.name))
             saved.append({'name': f.name, 'from': str(f)})
-    (dest / 'manifest.json').write_text(json.dumps(
-        {'memory_dir': str(memory_dir), 'project': project, 'extra': saved}, ensure_ascii=False, indent=2),
-        encoding='utf-8')
+    with open(str(dest / 'manifest.json'), 'w', encoding='utf-8', newline='\n') as f:
+        json.dump({'memory_dir': str(memory_dir), 'project': project, 'extra': saved},
+                  f, ensure_ascii=False, indent=2)
     prune(project, keep)
     return dest
 

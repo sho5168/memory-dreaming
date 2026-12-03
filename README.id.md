@@ -7,7 +7,7 @@
 
 **Plugin yang merapikan memori bawaan Claude Code dengan aman.** Memeriksa dengan angka indeks yang terlalu panjang, tautan rusak, duplikat, kontradiksi, dan item lama, membuat cadangan, lalu hanya menerapkan perubahan yang Anda setujui. Setelah dipasang, ia memeriksa otomatis dan hanya bersuara saat perlu.
 
-> Untuk orang yang tidak punya folder memori (seperti one-memory). Hanya mencakup memori bawaan yang ditulis Claude Code sendiri (`~/.claude/projects/<project>/memory/`). Versi ini hanya mendukung Claude Code (Gemini, Codex, dan aplikasi cloud menyusul di versi berikutnya).
+> Untuk orang yang tidak punya folder memori (seperti one-memory). Hanya mencakup memori bawaan yang ditulis Claude Code sendiri (`~/.claude/projects/<project>/memory/`). Versi ini hanya merapikan memori Claude Code. Manifes untuk Codex, Cursor, dan Antigravity disertakan agar bisa dipasang di sana, tetapi yang dirapikan tetap hanya memori Claude Code (Gemini dan aplikasi cloud menyusul di versi berikutnya).
 
 > Catatan terjemahan: [README.md](README.md) berbahasa Jepang adalah sumber utamanya. Ini adalah terjemahan dan bisa tertinggal.
 
@@ -17,7 +17,7 @@
 
 Saat mulai, Claude Code hanya membaca 200 baris pertama atau 25KB dari `MEMORY.md`. Ketika memori membesar, catatan lama dan duplikat mendorong indeks melewati batas itu dan ingatan penting terlewat. Setelah dipasang, plugin ini bekerja sendiri.
 
-1. **Pemeriksaan (otomatis)**: setiap sesi dimulai, plugin memeriksa memori. Hanya-baca, dan paling sering sekali per 20 jam untuk tiap proyek (setiap kali jika indeks melewati batas). Python menghitung panjang indeks, tautan rusak, berkas yatim, duplikat, kandidat kontradiksi, dan item lama
+1. **Pemeriksaan (otomatis)**: setiap sesi dimulai, plugin memeriksa memori. Hanya-baca, dan paling sering sekali per 20 jam untuk tiap proyek (setiap kali jika indeks melewati batas). Python menghitung panjang indeks (melewati atau mendekati batas), tautan rusak, duplikat, berkas yatim, frontmatter yang kurang, dan berkas terlalu besar, dan itulah yang memicu sapaan. Kandidat kontradiksi dan item lama tidak termasuk dalam sapaan ini; skill dream menemukannya lewat pemeriksaan penuh
 2. **Bersuara (hanya bila perlu)**: hanya saat perlu dirapikan, Claude bertanya sekali, di jeda alami permintaan Anda, apakah ingin dirapikan. Jika tidak perlu, ia diam
 3. **Rencana, lalu persetujuan**: jika Anda setuju, AI menyusun usulan penggabungan duplikat, indeks yang lebih pendek, detail dipindah ke berkas topik, dan catatan yang dipensiunkan, lalu menampilkan unified diff. Kontradiksi tidak pernah diperbaiki sendiri; ia bertanya kepada Anda. Tidak ada yang ditulis sampai Anda menyetujui
 4. **Penerapan**: membuat cadangan dulu, baru menulis. Berkas tidak pernah dihapus; dipindah ke `archive/`

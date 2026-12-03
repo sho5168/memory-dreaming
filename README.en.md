@@ -7,7 +7,7 @@
 
 **A plugin that safely tidies Claude Code's own memory.** It checks an oversized index, broken links, duplicates, contradictions and stale items with real numbers, takes a backup, and applies only the changes you approve. Once installed, it checks automatically and speaks up only when needed.
 
-> For people who do not have a memory folder (such as one-memory). It only covers the built-in memory Claude Code writes by itself (`~/.claude/projects/<project>/memory/`). This version supports Claude Code only (Gemini, Codex and the cloud apps come in later versions).
+> For people who do not have a memory folder (such as one-memory). It only covers the built-in memory Claude Code writes by itself (`~/.claude/projects/<project>/memory/`). This version tidies Claude Code's memory only. Manifests for Codex, Cursor and Antigravity are included so it can be installed there, but what it tidies is still only Claude Code's memory (Gemini and the cloud apps come in later versions).
 
 > Translation note: the Japanese [README.md](README.md) is the source. This is a translation and may lag behind it.
 
@@ -17,7 +17,7 @@
 
 At startup Claude Code reads only the first 200 lines or 25KB of `MEMORY.md`. As memory grows, stale notes and duplicates push the index past that limit and good memories get dropped. Once installed, this plugin works on its own.
 
-1. **Check (automatic)**: at the start of each session the plugin checks the memory. It is read-only and runs at most once per 20 hours for each project (every time if the index is over its limit). Python counts index length, broken links, orphan files, duplicates, contradiction candidates and old items
+1. **Check (automatic)**: at the start of each session the plugin checks the memory. It is read-only and runs at most once per 20 hours for each project (every time if the index is over its limit). Python counts index length (over or near the limit), broken links, duplicates, orphan files, missing frontmatter and oversized files, and these trigger the prompt. Contradiction candidates and old items are not part of this prompt; the dream skill's full check finds them
 2. **Ask (only when needed)**: only when tidying is needed, Claude asks once, at a natural break in your request, whether you would like it tidied. If nothing is needed, it says nothing
 3. **Plan, then approve**: if you say yes, the AI drafts merges of duplicates, a shorter index, details moved into topic files and retired notes, and shows a unified diff. Contradictions are never fixed on its own; it asks you. Nothing is written until you approve
 4. **Apply**: it takes a backup first, then writes. Files are never deleted; they move to `archive/`

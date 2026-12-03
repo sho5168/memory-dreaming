@@ -94,8 +94,15 @@ def safe_relative(memory_dir, rel):
     return path
 
 
-def read_text_or_empty(path):
-    return Path(path).read_text(encoding='utf-8') if Path(path).is_file() else ''
+def read_text_or_empty(path, label=None):
+    """UTF-8 として読めなければ PlanError（置き換え読みはしない）。"""
+    path = Path(path)
+    if not path.is_file():
+        return ''
+    try:
+        return path.read_bytes().decode('utf-8')
+    except UnicodeDecodeError:
+        raise PlanError('UTF-8 として読めないので触らない: %s' % (label or path.name))
 
 
 def build_changes(plan, memory_dir, today):
@@ -122,7 +129,7 @@ def build_changes(plan, memory_dir, today):
             if kind == 'update_index':
                 check_inside(memory_dir, path)
             changes.append({'kind': kind, 'key': key, 'path': path,
-                            'old': read_text_or_empty(path), 'new': op['content'], 'existed': path.is_file()})
+                            'old': read_text_or_empty(path, key), 'new': op['content'], 'existed': path.is_file()})
         elif kind == 'archive_file':
             rel = op.get('path')
             if isinstance(rel, str) and rel.casefold() == cm.INDEX_NAME.casefold():
@@ -141,7 +148,7 @@ def build_changes(plan, memory_dir, today):
                 n += 1
                 dest = dest.with_name('%s-%d%s' % (path.stem, n, path.suffix))
             dests.add(str(dest).casefold())
-            old = path.read_text(encoding='utf-8')
+            old = read_text_or_empty(path, rel)
             mark = '<!-- archived by memory-dreaming on %s%s -->\n' % (today, ': ' + reason if reason else '')
             changes.append({'kind': kind, 'key': rel, 'path': path, 'dest': dest,
                             'old': old, 'new': mark + old, 'existed': True})
@@ -199,7 +206,7 @@ def write_atomic(path, text):
     fd, tmp = tempfile.mkstemp(prefix=path.name + '.', suffix='.dream-tmp', dir=str(path.parent))
     try:
         with os.fdopen(fd, 'wb') as f:
-            f.write(text.encode('utf-8'))
+            f.write(text.replace('\r\n', '\n').encode('utf-8'))
         if path.is_file():
             shutil.copymode(str(path), tmp)
         elif os.name != 'nt':

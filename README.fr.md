@@ -7,7 +7,7 @@
 
 **Un plugin qui range en toute sécurité la mémoire propre de Claude Code.** Il contrôle chiffres à l'appui un index trop long, des liens cassés, des doublons, des contradictions et des éléments périmés, fait une sauvegarde, puis n'applique que les changements que vous approuvez. Une fois installé, il contrôle automatiquement et ne vous sollicite qu’en cas de besoin.
 
-> Pour ceux qui n'ont pas de dossier de mémoire (comme one-memory). Il ne couvre que la mémoire intégrée que Claude Code écrit lui-même (`~/.claude/projects/<project>/memory/`). Cette version ne gère que Claude Code (Gemini, Codex et les applications cloud viendront dans des versions ultérieures).
+> Pour ceux qui n'ont pas de dossier de mémoire (comme one-memory). Il ne couvre que la mémoire intégrée que Claude Code écrit lui-même (`~/.claude/projects/<project>/memory/`). Cette version ne range que la mémoire de Claude Code. Des manifestes pour Codex, Cursor et Antigravity sont fournis pour pouvoir l’y installer, mais ce qu’elle range reste uniquement la mémoire de Claude Code (Gemini et les applications cloud viendront dans des versions ultérieures).
 
 > Note de traduction : le [README.md](README.md) en japonais fait foi. Ceci est une traduction qui peut avoir du retard.
 
@@ -17,7 +17,7 @@
 
 Au démarrage, Claude Code ne lit que les 200 premières lignes ou 25KB de `MEMORY.md`. Quand la mémoire grossit, les vieilles notes et les doublons repoussent l’index au-delà de cette limite et de bons souvenirs sont perdus. Une fois installé, ce plugin travaille tout seul.
 
-1. **Contrôle (automatique)** : au début de chaque session, le plugin contrôle la mémoire. Il est en lecture seule et ne s’exécute qu’une fois par 20 heures au plus pour chaque projet (à chaque fois si l’index dépasse la limite). Python compte la longueur de l’index, les liens cassés, les fichiers orphelins, les doublons, les contradictions possibles et les éléments anciens
+1. **Contrôle (automatique)** : au début de chaque session, le plugin contrôle la mémoire. Il est en lecture seule et ne s’exécute qu’une fois par 20 heures au plus pour chaque projet (à chaque fois si l’index dépasse la limite). Python compte la longueur de l’index (au-dessus de la limite ou proche), les liens cassés, les doublons, les fichiers orphelins, le frontmatter incomplet et les fichiers trop gros, et cela déclenche l’avertissement. Les contradictions possibles et les éléments anciens n’en font pas partie ; ils sont trouvés par le contrôle complet du skill dream
 2. **Sollicitation (seulement si nécessaire)** : seulement quand un rangement est utile, Claude demande une fois, à une pause naturelle de votre demande, si vous voulez qu’il range. Si ce n’est pas utile, il ne dit rien
 3. **Plan, puis approbation** : si vous dites oui, l’IA propose de fusionner les doublons, de raccourcir l’index, de déplacer les détails dans des fichiers thématiques et de retirer des notes, et montre un diff unifié. Les contradictions ne sont jamais corrigées d’elle-même ; elle vous pose la question. Rien n’est écrit tant que vous n’avez pas approuvé
 4. **Application** : une sauvegarde d’abord, puis l’écriture. Les fichiers ne sont jamais supprimés ; ils vont dans `archive/`

@@ -82,10 +82,13 @@ def resolve_project(name):
 
 
 def _unquote(v):
+    """引用符で囲まれた値は中身を返す。囲まれていなければ、空白のあとの「 #」以降（コメント）を除く。片側だけの引用符は触らない。"""
     v = v.strip()
     if len(v) >= 2 and v[0] == v[-1] and v[0] in '\'"':
         return v[1:-1]
-    return v.strip('\'"')
+    if v[:1] in ('\'', '"'):
+        return v
+    return re.sub(r'\s+#.*$', '', v).strip()
 
 
 def parse_frontmatter(text):
@@ -100,6 +103,7 @@ def parse_frontmatter(text):
         return None, text
     data = {}
     parent = None  # 値が空のキー。直後のインデント行がその入れ子になる
+    nested_indent = None  # 入れ子の最初の行のインデント。これより深い行は読み飛ばす
     for line in m.group(1).splitlines():
         stripped = line.strip()
         if not stripped or stripped.startswith('#') or stripped.startswith('- ') or stripped == '-':
@@ -110,13 +114,18 @@ def parse_frontmatter(text):
             continue
         if line.startswith((' ', '\t')):
             if parent is not None:
-                if not isinstance(data.get(parent), dict):
-                    data[parent] = {}
-                data[parent][k] = _unquote(v)
+                indent = len(line) - len(line.lstrip(' \t'))
+                if nested_indent is None:
+                    nested_indent = indent
+                if indent == nested_indent:
+                    if not isinstance(data.get(parent), dict):
+                        data[parent] = {}
+                    data[parent][k] = _unquote(v)
             continue
         v = _unquote(v)
         data[k] = v
         parent = k if not v else None
+        nested_indent = None
     meta = data.get('metadata')
     if isinstance(meta, dict):
         for key in ('name', 'description', 'type'):
@@ -136,15 +145,16 @@ def parse_index(text):
 
 
 def is_external(target):
-    return bool(re.match(r'^[a-zA-Z][a-zA-Z0-9+.-]*:', target)) or target.startswith('#')
+    # 1文字の「X:」は Windows のドライブ（URL のスキームではない）
+    return bool(re.match(r'^[a-zA-Z][a-zA-Z0-9+.-]+:', target)) or target.startswith('#')
 
 
 def normalize_target(target):
     """目次のリンク先を、メモリフォルダからの相対パス（/ 区切り）にする。"""
-    target = target.split('#', 1)[0].strip()
-    if target.startswith('./'):
+    target = target.split('#', 1)[0].strip().replace('\\', '/')
+    while target.startswith('./'):
         target = target[2:]
-    return target.replace('\\', '/')
+    return target
 
 
 def topic_files(memory_dir):

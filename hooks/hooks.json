@@ -1,5 +1,5 @@
 {
-  "description": "セッション開始で、Claude Code のメモリを読み取り専用で点検し、整理が要るときだけ短い案内を入れる。終了時に時刻を記録する（Claude Code 用。どの失敗でも会話を止めない。止めるには settings.json に {\"hooks\": false}）。",
+  "description": "セッション開始で、Claude Code のメモリを読み取り専用で点検し、整理が要るときだけ短い案内を入れる。終了時に時刻を記録する（Claude Code 用。どの失敗でも会話を止めない。止めるには ~/.claude/memory-dreaming/settings.json（CLAUDE_CONFIG_DIR を使っているならその下）に {\"hooks\": false}）。",
   "hooks": {
     "SessionStart": [
       {

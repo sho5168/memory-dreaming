@@ -32,13 +32,15 @@
 
 ### cron などの OS のスケジューラから（`claude -p`）
 
-ターミナルから1回だけ動かす形。例（cron。毎日 3:00）:
+ターミナルから1回だけ動かす形。メモリは**プロジェクトごと**にあり、`claude -p` は実行したフォルダのプロジェクトのメモリを対象にする。人のいない実行では「どのプロジェクトか」を聞けないので、`$HOME` ではなく、**整えたいプロジェクトの作業フォルダ**へ `cd` して動かす。ログのフォルダは先に作る（`>>` ではフォルダは作られない）。例（cron。毎日 3:00。`/path/to/project` は自分のプロジェクトの作業フォルダに直す）:
 
 ```
-0 3 * * * cd "$HOME" && claude -p "dream の手順でメモリを整理して" --permission-mode acceptEdits >> "$HOME/.claude/memory-dreaming/cron.log" 2>&1
+0 3 * * * mkdir -p "$HOME/.claude/memory-dreaming" && cd "/path/to/project" && claude -p "dream の手順でメモリを整理して" --permission-mode acceptEdits >> "$HOME/.claude/memory-dreaming/cron.log" 2>&1
 ```
 
-macOS の launchd なら、同じコマンドを `StartCalendarInterval`（Hour=3, Minute=0）の LaunchAgent にする。人のいない実行では確認の画面に答えられないので、`scripts/` の呼び出しと `~/.claude/` の読み書きを、前もって許可しておく（`/permissions`）。
+`CLAUDE_CONFIG_DIR` を使っているなら、上の `$HOME/.claude` は `$CLAUDE_CONFIG_DIR` に読み替える（cron は環境変数を引き継がないので、コマンドの前に `CLAUDE_CONFIG_DIR=... ` を書く）。複数のプロジェクトを整えたいときは、プロジェクトごとに1行ずつ書く。作業フォルダを変えられないときは、依頼文にプロジェクト名を入れる（例: `プロジェクト <project> について、dream の手順でメモリを整理して`。`<project>` は `~/.claude/projects/` の下のフォルダ名）。
+
+macOS の launchd なら、同じコマンドを `StartCalendarInterval`（Hour=3, Minute=0）の LaunchAgent にする。`WorkingDirectory` にプロジェクトの作業フォルダを指定し、ログのフォルダ（`mkdir -p`）は先に作っておく。Windows のタスクスケジューラなら、「開始（オプション）」にプロジェクトの作業フォルダを入れ、ログのフォルダ（`mkdir`）は先に作る。`CLAUDE_CONFIG_DIR` を使っているなら、`~/.claude` の場所はその下に読み替える。人のいない実行では確認の画面に答えられないので、`scripts/` の呼び出しと設定フォルダ（既定は `~/.claude/`）の読み書きを、前もって許可しておく（`/permissions`）。
 
 ## PC を閉じている夜がある
 

@@ -7,7 +7,7 @@
 
 **Plugin dọn dẹp bộ nhớ riêng của Claude Code một cách an toàn.** Kiểm tra bằng con số: chỉ mục quá dài, liên kết hỏng, trùng lặp, mâu thuẫn và mục cũ; tạo bản sao lưu rồi chỉ áp dụng những thay đổi bạn đã duyệt. Cài xong là tự động kiểm tra, chỉ lên tiếng khi cần.
 
-> Dành cho người không có thư mục bộ nhớ (như one-memory). Chỉ xử lý bộ nhớ tích hợp mà Claude Code tự ghi (`~/.claude/projects/<project>/memory/`). Phiên bản này chỉ hỗ trợ Claude Code (Gemini, Codex và ứng dụng đám mây sẽ có ở các phiên bản sau).
+> Dành cho người không có thư mục bộ nhớ (như one-memory). Chỉ xử lý bộ nhớ tích hợp mà Claude Code tự ghi (`~/.claude/projects/<project>/memory/`). Phiên bản này chỉ dọn bộ nhớ của Claude Code. Có kèm manifest cho Codex, Cursor và Antigravity để cài vào đó được, nhưng thứ được dọn vẫn chỉ là bộ nhớ của Claude Code (Gemini và ứng dụng đám mây sẽ có ở các phiên bản sau).
 
 > Ghi chú dịch thuật: bản tiếng Nhật [README.md](README.md) là bản gốc. Đây là bản dịch và có thể chậm hơn bản gốc.
 
@@ -17,7 +17,7 @@
 
 Khi khởi động, Claude Code chỉ đọc 200 dòng đầu hoặc 25KB đầu của `MEMORY.md`. Khi bộ nhớ lớn dần, ghi chú cũ và nội dung trùng lặp đẩy chỉ mục vượt giới hạn đó và những ký ức quan trọng bị rơi mất. Cài xong, plugin này tự làm việc.
 
-1. **Kiểm tra (tự động)**: mỗi khi phiên bắt đầu, plugin kiểm tra bộ nhớ. Chỉ đọc, mỗi dự án tối đa 20 giờ một lần (mỗi lần nếu chỉ mục vượt giới hạn). Python đếm độ dài chỉ mục, liên kết hỏng, tệp mồ côi, trùng lặp, ứng viên mâu thuẫn và mục cũ
+1. **Kiểm tra (tự động)**: mỗi khi phiên bắt đầu, plugin kiểm tra bộ nhớ. Chỉ đọc, mỗi dự án tối đa 20 giờ một lần (mỗi lần nếu chỉ mục vượt giới hạn). Python đếm độ dài chỉ mục (vượt hoặc gần giới hạn), liên kết hỏng, trùng lặp, tệp mồ côi, frontmatter thiếu và tệp quá lớn, và những điều này quyết định có nhắc hay không. Ứng viên mâu thuẫn và mục cũ không nằm trong lời nhắc này; kỹ năng dream sẽ tìm ra chúng khi kiểm tra đầy đủ
 2. **Lên tiếng (chỉ khi cần)**: chỉ khi cần dọn, Claude hỏi một lần, vào lúc yêu cầu của bạn tạm dừng tự nhiên, xem có muốn dọn không. Nếu không cần thì không nói gì
 3. **Kế hoạch, rồi phê duyệt**: nếu bạn đồng ý, AI soạn phương án gộp trùng lặp, rút ngắn chỉ mục, chuyển chi tiết sang tệp chủ đề và cho các ghi chú cũ nghỉ hưu, đồng thời hiển thị unified diff. Mâu thuẫn không bao giờ tự sửa mà sẽ hỏi bạn. Chưa phê duyệt thì chưa ghi gì
 4. **Áp dụng**: sao lưu trước rồi mới ghi. Tệp không bao giờ bị xóa mà được chuyển vào `archive/`
