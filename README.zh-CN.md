@@ -43,11 +43,11 @@
 
 ## 与 one-memory 的关系（嵌套）
 
-**one-memory 内置了本插件的 `dreaming` 技能和脚本**（one-memory ＝ memory-dreaming ＋ 其他部分）。使用 one-memory 的人无需安装本插件；只想要夜间整理的人，可以单独安装本插件。**两者只装其一**（两个都装，会出现两个同名的 `dreaming` 技能，此时请卸载 memory-dreaming）。夜间定时任务也不要重复创建。
+**one-memory 内置了本插件的 `dreaming` 技能和脚本**（one-memory ＝ memory-dreaming ＋ 其他部分）。使用 one-memory 的人无需安装本插件；只想要夜间整理的人，可以单独安装本插件。**两者只装其一**（两个都装，会出现两个同名的 `dreaming` 技能，此时请卸载 memory-dreaming）。夜间定时任务也不要重复创建。 再往外一层，**personal-work-agent 内置了 one-memory**（personal-work-agent ⊃ one-memory ⊃ memory-dreaming，三层嵌套）。三者只装其一。
 
-![嵌套关系：one-memory 包含 memory-dreaming（dreaming 技能和共用脚本）。本仓库是正本，通过 sync_dreaming.py 同步到 one-memory。两者只装其一](docs/images/nested.svg)
+![嵌套关系：personal-work-agent 包含 one-memory，one-memory 又包含 memory-dreaming（dreaming 技能和共用脚本）。正本在内层仓库，通过 sync_dreaming.py 和 sync_one_memory.py 向外同步。三者只装其一](docs/images/nested.svg)
 
-**本仓库是正本。** dreaming 的说明书和这里的脚本都在这里修改。要同步到 one-memory，请在 one-memory 的检出目录中执行 `python tools/sync_dreaming.py --from <本仓库的路径>`（不要直接在 one-memory 里修改）。
+**本仓库是正本。** dreaming 的说明书和这里的脚本都在这里修改。要同步到 one-memory，请在 one-memory 的检出目录中执行 `python tools/sync_dreaming.py --from <本仓库的路径>`（不要直接在 one-memory 里修改）。 外层插件想增加的功能，不放进本仓库的共用脚本，而是通过固定的少量扩展点（`scripts/memory_extension.py`，约定见 [docs/extension.md](docs/extension.md)）添加。
 
 ## 结构
 

@@ -43,11 +43,11 @@ Das Plugin hat keine Uhr. Tragen Sie den Anfragetext „`dreaming の手順で�
 
 ## Beziehung zu one-memory (verschachtelt)
 
-**one-memory bringt den `dreaming`-Skill und die Skripte dieses Plugins mit** (one-memory = memory-dreaming + der Rest), daher brauchen one-memory-Nutzer dieses Plugin nicht. Wer nur das nächtliche Aufräumen möchte, installiert dieses Plugin einzeln. **Installieren Sie nur eines von beiden**: Mit beiden liegen zwei gleichnamige `dreaming`-Skills nebeneinander (dann memory-dreaming entfernen). Legen Sie auch keinen zweiten nächtlichen Zeitplan an.
+**one-memory bringt den `dreaming`-Skill und die Skripte dieses Plugins mit** (one-memory = memory-dreaming + der Rest), daher brauchen one-memory-Nutzer dieses Plugin nicht. Wer nur das nächtliche Aufräumen möchte, installiert dieses Plugin einzeln. **Installieren Sie nur eines von beiden**: Mit beiden liegen zwei gleichnamige `dreaming`-Skills nebeneinander (dann memory-dreaming entfernen). Legen Sie auch keinen zweiten nächtlichen Zeitplan an. Eine Ebene weiter außen **bringt personal-work-agent one-memory mit** (personal-work-agent ⊃ one-memory ⊃ memory-dreaming, drei Ebenen). Installieren Sie nur eines der drei.
 
-![Verschachtelte Beziehung: one-memory enthält memory-dreaming (den Dreaming-Skill und gemeinsame Skripte). Dieses Repository ist die maßgebliche Quelle und wird mit sync_dreaming.py nach one-memory übernommen. Nur eines von beiden installieren](docs/images/nested.svg)
+![Verschachtelte Beziehung: personal-work-agent enthält one-memory, das memory-dreaming enthält (den Dreaming-Skill und gemeinsame Skripte). Das innere Repository ist die maßgebliche Quelle und wird mit sync_dreaming.py und sync_one_memory.py nach außen übernommen. Nur eines der drei installieren](docs/images/nested.svg)
 
-**Dieses Repository ist die maßgebliche Quelle.** Die Dreaming-Anleitung und die Skripte hier werden hier korrigiert. Zum Übernehmen nach one-memory führen Sie in einem one-memory-Checkout `python tools/sync_dreaming.py --from <Pfad dieses Repositorys>` aus (die mitgelieferten Kopien in one-memory nicht direkt bearbeiten).
+**Dieses Repository ist die maßgebliche Quelle.** Die Dreaming-Anleitung und die Skripte hier werden hier korrigiert. Zum Übernehmen nach one-memory führen Sie in einem one-memory-Checkout `python tools/sync_dreaming.py --from <Pfad dieses Repositorys>` aus (die mitgelieferten Kopien in one-memory nicht direkt bearbeiten). Was ein äußeres Plugin ergänzen möchte, kommt nicht in die gemeinsamen Skripte hier, sondern über eine kleine, feste Menge von Erweiterungspunkten (`scripts/memory_extension.py`; der Vertrag steht in [docs/extension.md](docs/extension.md)).
 
 ## Aufbau
 

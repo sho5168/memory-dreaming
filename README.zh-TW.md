@@ -43,11 +43,11 @@
 
 ## 與 one-memory 的關係（巢狀）
 
-**one-memory 內建了本外掛的 `dreaming` 技能與腳本**（one-memory ＝ memory-dreaming ＋ 其他部分）。使用 one-memory 的人不需要安裝本外掛；只想要夜間整理的人，可以單獨安裝本外掛。**兩者只裝其一**（兩個都裝，會出現兩個同名的 `dreaming` 技能，此時請移除 memory-dreaming）。夜間排程也不要重複建立。
+**one-memory 內建了本外掛的 `dreaming` 技能與腳本**（one-memory ＝ memory-dreaming ＋ 其他部分）。使用 one-memory 的人不需要安裝本外掛；只想要夜間整理的人，可以單獨安裝本外掛。**兩者只裝其一**（兩個都裝，會出現兩個同名的 `dreaming` 技能，此時請移除 memory-dreaming）。夜間排程也不要重複建立。 再往外一層，**personal-work-agent 內建了 one-memory**（personal-work-agent ⊃ one-memory ⊃ memory-dreaming，三層巢狀）。三者只裝其一。
 
-![巢狀關係：one-memory 包含 memory-dreaming（dreaming 技能與共用腳本）。本儲存庫是正本，透過 sync_dreaming.py 同步到 one-memory。兩者只裝其一](docs/images/nested.svg)
+![巢狀關係：personal-work-agent 包含 one-memory，one-memory 又包含 memory-dreaming（dreaming 技能與共用腳本）。正本在內層儲存庫，透過 sync_dreaming.py 與 sync_one_memory.py 向外同步。三者只裝其一](docs/images/nested.svg)
 
-**本儲存庫是正本。** dreaming 的說明書與這裡的腳本都在這裡修改。要同步到 one-memory，請在 one-memory 的檢出目錄執行 `python tools/sync_dreaming.py --from <本儲存庫的路徑>`（不要直接在 one-memory 裡修改）。
+**本儲存庫是正本。** dreaming 的說明書與這裡的腳本都在這裡修改。要同步到 one-memory，請在 one-memory 的檢出目錄執行 `python tools/sync_dreaming.py --from <本儲存庫的路徑>`（不要直接在 one-memory 裡修改）。 外層外掛想增加的功能，不放進本儲存庫的共用腳本，而是透過固定的少量擴充點（`scripts/memory_extension.py`，約定見 [docs/extension.md](docs/extension.md)）新增。
 
 ## 結構
 

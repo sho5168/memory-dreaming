@@ -43,11 +43,11 @@ O plugin não tem relógio. Registre o texto do pedido "`dreaming の手順で�
 
 ## Relação com o one-memory (aninhada)
 
-**O one-memory inclui a skill `dreaming` e os scripts deste plugin** (one-memory = memory-dreaming + o restante), então quem usa o one-memory não precisa deste plugin. Quem quer apenas a organização noturna instala este plugin sozinho. **Instale somente um dos dois**: com ambos, ficam duas skills `dreaming` com o mesmo nome (nesse caso, remova o memory-dreaming). Também não crie dois agendamentos noturnos.
+**O one-memory inclui a skill `dreaming` e os scripts deste plugin** (one-memory = memory-dreaming + o restante), então quem usa o one-memory não precisa deste plugin. Quem quer apenas a organização noturna instala este plugin sozinho. **Instale somente um dos dois**: com ambos, ficam duas skills `dreaming` com o mesmo nome (nesse caso, remova o memory-dreaming). Também não crie dois agendamentos noturnos. Um nível mais para fora, **o personal-work-agent inclui o one-memory** (personal-work-agent ⊃ one-memory ⊃ memory-dreaming, três níveis). Instale somente um dos três.
 
-![Relação aninhada: o one-memory contém o memory-dreaming (a skill dreaming e os scripts compartilhados). Este repositório é a fonte de verdade e é sincronizado com o one-memory por sync_dreaming.py. Instale somente um dos dois](docs/images/nested.svg)
+![Relação aninhada: o personal-work-agent contém o one-memory, que contém o memory-dreaming (a skill dreaming e os scripts compartilhados). O repositório interno é a fonte de verdade e é copiado para fora com sync_dreaming.py e sync_one_memory.py. Instale somente um dos três](docs/images/nested.svg)
 
-**Este repositório é a fonte de verdade.** O procedimento do dreaming e os scripts daqui são corrigidos aqui. Para levá-los ao one-memory, execute `python tools/sync_dreaming.py --from <caminho deste repositório>` em uma cópia do one-memory (não edite diretamente a cópia incluída no one-memory).
+**Este repositório é a fonte de verdade.** O procedimento do dreaming e os scripts daqui são corrigidos aqui. Para levá-los ao one-memory, execute `python tools/sync_dreaming.py --from <caminho deste repositório>` em uma cópia do one-memory (não edite diretamente a cópia incluída no one-memory). O que um plugin externo quiser acrescentar não entra nos scripts compartilhados daqui: é acrescentado por um pequeno conjunto fixo de pontos de extensão (`scripts/memory_extension.py`; o contrato está em [docs/extension.md](docs/extension.md)).
 
 ## Estrutura
 

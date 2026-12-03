@@ -43,11 +43,11 @@ Plugin tidak punya jam. Daftarkan teks permintaan "`dreaming の手順で夜間�
 
 ## Hubungan dengan one-memory (bersarang)
 
-**one-memory menyertakan skill `dreaming` dan skrip plugin ini** (one-memory = memory-dreaming + bagian lainnya), jadi pengguna one-memory tidak perlu memasang plugin ini. Orang yang hanya butuh perapian malam memasang plugin ini sendiri. **Pasang hanya salah satu**: jika keduanya dipasang, ada dua skill `dreaming` dengan nama sama (jika begitu, copot memory-dreaming). Jangan juga membuat dua jadwal malam.
+**one-memory menyertakan skill `dreaming` dan skrip plugin ini** (one-memory = memory-dreaming + bagian lainnya), jadi pengguna one-memory tidak perlu memasang plugin ini. Orang yang hanya butuh perapian malam memasang plugin ini sendiri. **Pasang hanya salah satu**: jika keduanya dipasang, ada dua skill `dreaming` dengan nama sama (jika begitu, copot memory-dreaming). Jangan juga membuat dua jadwal malam. Satu tingkat lebih luar, **personal-work-agent menyertakan one-memory** (personal-work-agent ⊃ one-memory ⊃ memory-dreaming, tiga tingkat). Pasang hanya salah satu dari ketiganya.
 
-![Hubungan bersarang: one-memory berisi memory-dreaming (skill dreaming dan skrip bersama). Repositori ini adalah sumber utama dan disinkronkan ke one-memory dengan sync_dreaming.py. Pasang hanya salah satu](docs/images/nested.svg)
+![Hubungan bersarang: personal-work-agent berisi one-memory, yang berisi memory-dreaming (skill dreaming dan skrip bersama). Repositori bagian dalam adalah sumber utama dan disalin ke luar dengan sync_dreaming.py dan sync_one_memory.py. Pasang hanya salah satu dari ketiganya](docs/images/nested.svg)
 
-**Repositori ini adalah sumber utama.** Prosedur dreaming dan skrip di sini diperbaiki di sini. Untuk menyalinnya ke one-memory, jalankan `python tools/sync_dreaming.py --from <path repositori ini>` di checkout one-memory (jangan mengubah langsung salinan di dalam one-memory).
+**Repositori ini adalah sumber utama.** Prosedur dreaming dan skrip di sini diperbaiki di sini. Untuk menyalinnya ke one-memory, jalankan `python tools/sync_dreaming.py --from <path repositori ini>` di checkout one-memory (jangan mengubah langsung salinan di dalam one-memory). Fitur yang ingin ditambahkan plugin luar tidak dimasukkan ke skrip bersama di sini, melainkan lewat sekumpulan kecil titik ekstensi yang tetap (`scripts/memory_extension.py`; kontraknya ada di [docs/extension.md](docs/extension.md)).
 
 ## Struktur
 

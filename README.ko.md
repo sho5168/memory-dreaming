@@ -43,11 +43,11 @@
 
 ## one-memory와의 관계(중첩)
 
-**one-memory는 이 플러그인의 `dreaming` 스킬과 스크립트를 포함하고 있습니다**(one-memory ＝ memory-dreaming ＋ 그 외). one-memory를 쓰는 사람은 이 플러그인을 설치할 필요가 없습니다. 야간 정리만 필요한 사람이 이 플러그인을 단독으로 설치합니다. **둘 중 하나만 설치하세요**(둘 다 설치하면 같은 이름의 `dreaming` 스킬이 둘 생깁니다. 그 경우 memory-dreaming을 제거하세요). 야간 정기 실행도 중복해서 만들지 마세요.
+**one-memory는 이 플러그인의 `dreaming` 스킬과 스크립트를 포함하고 있습니다**(one-memory ＝ memory-dreaming ＋ 그 외). one-memory를 쓰는 사람은 이 플러그인을 설치할 필요가 없습니다. 야간 정리만 필요한 사람이 이 플러그인을 단독으로 설치합니다. **둘 중 하나만 설치하세요**(둘 다 설치하면 같은 이름의 `dreaming` 스킬이 둘 생깁니다. 그 경우 memory-dreaming을 제거하세요). 야간 정기 실행도 중복해서 만들지 마세요. 한 단계 더 바깥에서는 **personal-work-agent가 one-memory를 포함하고 있습니다**(personal-work-agent ⊃ one-memory ⊃ memory-dreaming, 3단 중첩). 셋 중 하나만 설치하세요.
 
-![중첩 관계: one-memory가 memory-dreaming(dreaming 스킬과 공용 스크립트)을 포함. 이 저장소가 원본이며 sync_dreaming.py로 one-memory에 동기화. 둘 중 하나만 설치](docs/images/nested.svg)
+![중첩 관계: personal-work-agent가 one-memory를, one-memory가 memory-dreaming(dreaming 스킬과 공용 스크립트)을 포함. 원본은 안쪽 저장소이며 sync_dreaming.py와 sync_one_memory.py로 바깥쪽에 복사. 셋 중 하나만 설치](docs/images/nested.svg)
 
-**이 저장소가 원본입니다.** dreaming 절차서와 여기 있는 스크립트는 여기서 고칩니다. one-memory로는 one-memory 체크아웃에서 `python tools/sync_dreaming.py --from <이 저장소의 경로>`를 실행해 복사합니다(one-memory 쪽에서 직접 고치지 않음).
+**이 저장소가 원본입니다.** dreaming 절차서와 여기 있는 스크립트는 여기서 고칩니다. one-memory로는 one-memory 체크아웃에서 `python tools/sync_dreaming.py --from <이 저장소의 경로>`를 실행해 복사합니다(one-memory 쪽에서 직접 고치지 않음). 바깥쪽 플러그인이 더하고 싶은 기능은 이 저장소의 공용 스크립트에 넣지 않고, 정해진 작은 확장 지점(`scripts/memory_extension.py`, 규약은 [docs/extension.md](docs/extension.md))으로 추가합니다.
 
 ## 구성
 

@@ -43,11 +43,11 @@ The plugin has no clock. Register the request text `dreaming の手順で夜間�
 
 ## Relationship with one-memory (nested)
 
-**one-memory bundles this plugin's `dreaming` skill and scripts** (one-memory = memory-dreaming + the rest), so one-memory users do not need this plugin. Install this one on its own only if you just want the nightly pass. **Install only one of the two**: with both, two `dreaming` skills sit side by side (if so, uninstall memory-dreaming). Do not create two nightly schedules either.
+**one-memory bundles this plugin's `dreaming` skill and scripts** (one-memory = memory-dreaming + the rest), so one-memory users do not need this plugin. Install this one on its own only if you just want the nightly pass. **Install only one of the two**: with both, two `dreaming` skills sit side by side (if so, uninstall memory-dreaming). Do not create two nightly schedules either. One level further out, **personal-work-agent bundles one-memory** (personal-work-agent ⊃ one-memory ⊃ memory-dreaming, three levels). Install only one of the three.
 
-![Nested relationship: one-memory contains memory-dreaming (the dreaming skill and shared scripts). This repository is the source of truth and is synced into one-memory with sync_dreaming.py. Install only one of the two](docs/images/nested.svg)
+![Nested relationship: personal-work-agent contains one-memory, which contains memory-dreaming (the dreaming skill and shared scripts). The inner repository is the source of truth and is copied outward with sync_dreaming.py and sync_one_memory.py. Install only one of the three](docs/images/nested.svg)
 
-**This repository is the source of truth.** Fix the dreaming skill and the scripts here, then sync them into one-memory by running `python tools/sync_dreaming.py --from <path to this repo>` in a one-memory checkout (do not edit the vendored copies in one-memory directly).
+**This repository is the source of truth.** Fix the dreaming skill and the scripts here, then sync them into one-memory by running `python tools/sync_dreaming.py --from <path to this repo>` in a one-memory checkout (do not edit the vendored copies in one-memory directly). Features an outer plugin wants to add do not go into the shared scripts here; they are added through a small, fixed set of extension points (`scripts/memory_extension.py`; the contract is in [docs/extension.md](docs/extension.md)).
 
 ## Layout
 
