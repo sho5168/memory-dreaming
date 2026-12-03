@@ -20,6 +20,29 @@ class Check(HomeCase):
         self.assertFalse(r['index']['over_limit'])
         self.assertIn('問題は見つからなかった', mh.render_text(r))
 
+    def nested(self, name, typ):
+        return '---\nname: %s\ndescription: d\nmetadata:\n  type: %s\n---\nbody\n' % (name, typ)
+
+    def test_nested_metadata_type_accepted(self):
+        self.write('MEMORY.md', '- [A](a.md)\n')
+        self.write('a.md', self.nested('a', 'feedback'))
+        self.assertEqual(self.report()['frontmatter_issues'], [])
+
+    def test_nested_invalid_type_flagged(self):
+        self.write('MEMORY.md', '- [A](a.md)\n')
+        self.write('a.md', self.nested('a', 'bogus'))
+        self.assertEqual([(m['problem'], m['type']) for m in self.report()['frontmatter_issues']],
+                         [('invalid_type', 'bogus')])
+
+    def test_top_level_and_mixed(self):
+        self.write('MEMORY.md', '- [A](a.md)\n- [B](b.md)\n- [C](c.md)\n')
+        self.write('a.md', topic('a', 'about a', 'user', 'x'))
+        self.write('b.md', self.nested('b', 'project'))
+        self.write('c.md', '---\nname: c\nmetadata:\n  other: 1\n---\nx\n')
+        issues = {m['file']: m for m in self.report()['frontmatter_issues']}
+        self.assertEqual(list(issues), ['c.md'])
+        self.assertEqual(issues['c.md']['fields'], ['description', 'type'])
+
     def test_index_over_limit_by_lines_and_bytes(self):
         self.write('MEMORY.md', ''.join('- [t](t%d.md)\n' % i for i in range(210)))
         r = self.report()

@@ -51,6 +51,18 @@ class Parse(HomeCase):
         self.assertEqual(body.strip(), 'hello')
         self.assertEqual(cm.parse_frontmatter('no front'), (None, 'no front'))
 
+    def test_frontmatter_nested_metadata(self):
+        text = '\ufeff---\r\nname: "slug"\r\n# comment\r\ndescription: one line\r\nmetadata:\r\n  type: \'feedback\'\r\n  tags:\r\n    - x\r\nlist:\r\n- a\r\n---\r\nbody'
+        front, body = cm.parse_frontmatter(text)
+        self.assertEqual(front['name'], 'slug')
+        self.assertEqual(front['type'], 'feedback')
+        self.assertEqual(front['metadata']['type'], 'feedback')
+        self.assertEqual(body, 'body')
+
+    def test_frontmatter_top_level_wins_over_metadata(self):
+        front, _ = cm.parse_frontmatter('---\nname: a\ntype: user\nmetadata:\n  type: project\n---\nx')
+        self.assertEqual(front['type'], 'user')
+
     def test_index_entries(self):
         text = '# Memory\n- [A](a.md) — note\n* [B](sub/b.md)\nplain\n'
         entries = cm.parse_index(text)
