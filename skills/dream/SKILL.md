@@ -36,7 +36,7 @@ description: Claude Code 自身のメモリ（~/.claude/projects/<project>/memor
    - 重複は1つに統合する（残すほうに事実を寄せ、もう一方を `archive_file`）
    - 矛盾は勝手に解決しない。**利用者に質問する**（どちらが今も正しいか）。答えが出たものだけ計画に入れる
    - `MEMORY.md` は 200 行・25KB を十分に下回るようにする（目安は 150 行以内）。1項目1行で、詳細はトピックファイルへ移す。リンク切れは直し、孤立ファイルは目次へ足すか、不要なら archive へ
-   - frontmatter が無い・足りないファイルには、name・description・type を補う
+   - frontmatter が無い・足りないファイルには、name・description・type を補う。`metadata:` の下に同じキー（例: `metadata:` の中の `type:`）が既にあるものは、トップレベルへ重複して足さない（点検はどちらも有効として読む）
    - 古い項目（もう当てはまらない日付つきの記録など）は archive へ。確信が持てないものは残して質問にする
    - 計画は JSON（`memory_apply.py` の docstring が形式の正本）。`write_file` と `update_index` は**ファイル全文**を書く。`base_hashes` は `python <scripts>/memory_apply.py snapshot --memory-dir <メモリ>` の出力を使い、新しく作るファイルは `null` にする。計画は一時の場所（例: `~/.claude/memory-dreaming/plan.json`）へ置き、メモリフォルダには置かない
 5. **差分を見せる（dry-run）。** `python <scripts>/memory_apply.py <plan.json>`。出た unified diff を要約つきで利用者に見せる。何を統合し、何を archive へ移し、何を質問として残したかを分けて書く

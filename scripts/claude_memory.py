@@ -81,17 +81,47 @@ def resolve_project(name):
     return None
 
 
+def _unquote(v):
+    v = v.strip()
+    if len(v) >= 2 and v[0] == v[-1] and v[0] in '\'"':
+        return v[1:-1]
+    return v.strip('\'"')
+
+
 def parse_frontmatter(text):
-    """(frontmatter の辞書 or None, 本文)。単純な「key: value」だけを読む。"""
-    text = text.lstrip('﻿')
-    m = re.match(r'---[ \t]*\n(.*?)\n---[ \t]*(?:\n|$)', text, re.S)
+    """(frontmatter の辞書 or None, 本文)。「key: value」と、値が空のキーの下の1段のインデント付き入れ子を読む。
+
+    入れ子（例: metadata: の下の type:）は辞書として残し、name / description / type は
+    トップレベルに無ければ metadata の中のものを同じ名前で補う。リスト・コメントは読み飛ばす。
+    """
+    text = text.lstrip('\ufeff')
+    m = re.match(r'---[ \t]*\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|$)', text, re.S)
     if not m:
         return None, text
     data = {}
+    parent = None  # 値が空のキー。直後のインデント行がその入れ子になる
     for line in m.group(1).splitlines():
-        k, sep, v = line.partition(':')
-        if sep and k.strip() and not k.startswith((' ', '\t')):
-            data[k.strip()] = v.strip().strip('\'"')
+        stripped = line.strip()
+        if not stripped or stripped.startswith('#') or stripped.startswith('- ') or stripped == '-':
+            continue
+        k, sep, v = stripped.partition(':')
+        k = k.strip()
+        if not sep or not k:
+            continue
+        if line.startswith((' ', '\t')):
+            if parent is not None:
+                if not isinstance(data.get(parent), dict):
+                    data[parent] = {}
+                data[parent][k] = _unquote(v)
+            continue
+        v = _unquote(v)
+        data[k] = v
+        parent = k if not v else None
+    meta = data.get('metadata')
+    if isinstance(meta, dict):
+        for key in ('name', 'description', 'type'):
+            if not data.get(key) and isinstance(meta.get(key), str) and meta[key]:
+                data[key] = meta[key]
     return data, text[m.end():]
 
 
