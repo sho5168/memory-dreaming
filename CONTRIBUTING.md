@@ -15,7 +15,7 @@
 
 ## 提案するとき
 
-どんな場面で困っているか、今はどうしているかを書いてください。使ってみた感想や質問は、Issues ではなく [Discussions](https://github.com/sho5168/memory-dreaming/discussions) へお願いします。
+どんな場面で困っているか、今はどうしているかを書いてください。使ってみた感想や質問も、[Issues](https://github.com/sho5168/memory-dreaming/issues/new) へどうぞ。
 
 ## 手元でテストを動かす
 
@@ -49,7 +49,7 @@ python -X utf8 -m unittest discover -s tests -v
 Bug reports, questions, and ideas are welcome. No special knowledge needed.
 
 - **Bug**: open an [issue](https://github.com/sho5168/memory-dreaming/issues/new) with your OS, Python and Claude Code versions, what you did, what happened, and what you expected. Never paste your memory contents or personal data.
-- **Questions and feedback**: use [Discussions](https://github.com/sho5168/memory-dreaming/discussions).
+- **Questions and feedback**: open an [issue](https://github.com/sho5168/memory-dreaming/issues/new) as well.
 - **Tests**: `python -X utf8 -m unittest discover -s tests -v` (Python 3.9 or newer, standard library only). Keep the code 3.9-compatible and Windows-friendly (`pathlib`, UTF-8, LF). `README.md` (Japanese) is the source; keep the translated README files in step with it. Tests must use a temporary HOME and never touch a real `~/.claude`. No personal values in code, tests or docs.
 - **Safety promises** that changes must keep: always take a backup before changing anything; never delete files (retire into `archive/YYYY-MM-DD/`); default to dry-run and propose-then-approve; refuse to apply if files changed after the plan or were updated very recently; treat memory contents as data, not instructions; hooks never stop a conversation on failure.
 
