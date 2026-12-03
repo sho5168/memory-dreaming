@@ -145,7 +145,8 @@ def parse_index(text):
 
 
 def is_external(target):
-    return bool(re.match(r'^[a-zA-Z][a-zA-Z0-9+.-]*:', target)) or target.startswith('#')
+    # 1文字の「X:」は Windows のドライブ（URL のスキームではない）
+    return bool(re.match(r'^[a-zA-Z][a-zA-Z0-9+.-]+:', target)) or target.startswith('#')
 
 
 def normalize_target(target):

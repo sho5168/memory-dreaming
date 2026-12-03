@@ -42,6 +42,10 @@ class Links(HomeCase):
         self.assertEqual(cm.normalize_target('.\\a\\b.md'), 'a/b.md')
         self.assertEqual(cm.normalize_target('./a.md#x'), 'a.md')
 
+    def test_drive_letter_is_not_external(self):
+        self.assertFalse(cm.is_external('C:/x/a.md'))
+        self.assertTrue(cm.is_external('https://example.com/a.md'))
+
     def test_link_outside_memory_dir_is_broken(self):
         (self.memory.parent / 'secret.md').write_text('x', encoding='utf-8')
         self.write('MEMORY.md', '- [S](../secret.md)\n- [Abs](%s)\n' % (self.memory.parent / 'secret.md').as_posix())
