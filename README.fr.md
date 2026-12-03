@@ -5,28 +5,46 @@
 
 [日本語](README.md) | [English](README.en.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
-**Un plugin qui range pendant la nuit le dossier de mémoire créé avec one-memory.** Il rattrape les entrées de journal oubliées, déplace les apprentissages vers le dossier de mémoire, vérifie doublons, fichiers trop volumineux et contradictions, puis reconstruit l'index (rangement nocturne = « dreaming »).
+**Un plugin qui range en toute sécurité la mémoire propre de Claude Code.** Il contrôle chiffres à l'appui un index trop long, des liens cassés, des doublons, des contradictions et des éléments périmés, fait une sauvegarde, puis n'applique que les changements que vous approuvez.
 
-> La compétence `dreaming` de [one-memory](https://github.com/sho5168/one-memory), isolée pour pouvoir être installée seule. Elle n'inclut ni lecture/écriture de mémoire pendant la conversation, ni configuration initiale, ni hooks. C'est un composant limité **au seul rangement nocturne**. (Les instructions elles-mêmes sont rédigées en japonais.)
+> Pour ceux qui n'ont pas de dossier de mémoire (comme one-memory). Il ne couvre que la mémoire intégrée que Claude Code écrit lui-même (`~/.claude/projects/<project>/memory/`). Cette version ne gère que Claude Code (Gemini, Codex et les applications cloud viendront dans des versions ultérieures).
 
-> Note de traduction : le [README.md](README.md) en japonais fait foi. Ce texte en est une traduction et peut avoir un léger retard.
+> Note de traduction : le [README.md](README.md) en japonais fait foi. Ceci est une traduction qui peut avoir du retard.
 
-## Ce qu'il fait
+## Ce que ça fait
 
-![Déroulement du rangement nocturne : rattraper le journal, déplacer les apprentissages, nettoyer, écrire les notes de vérification, reconstruire l'index et boot.md, rapporter](docs/images/nightly-pass.svg)
+![Flux : mémoire de Claude Code, contrôle de santé, plan, approbation, application. Une sauvegarde est faite avant d'appliquer et les vieilles notes vont dans archive](docs/images/flow.svg)
 
-En suivant `skills/dreaming/SKILL.md`, l'agent :
+Au démarrage, Claude Code ne lit que les 200 premières lignes ou 25KB de `MEMORY.md`. Quand la mémoire grossit, les notes périmées et les doublons repoussent l'index au-delà de cette limite et de bons souvenirs sont perdus. La skill `dream` range dans cet ordre.
 
-1. **Rattrape** les conversations absentes de la section « Journal » du journal personnel, à partir des journaux locaux de conversation (`scripts/diary_backfill.py` ; Claude Code uniquement ; la conversation complète n'est jamais conservée)
-2. **Déplace les apprentissages** du journal vers `profile/` et dossiers similaires (les sujets privés ne sont jamais déplacés)
-3. **Nettoie** : fusionne les doublons, découpe les fichiers trop volumineux, signale les contradictions, reporte les anciennes lignes du journal des décisions dans des fichiers mensuels, fusionne les copies de conflit de synchronisation et regroupe les registres par appareil (`vault_check.py`, `decisions_rollover.py`, `conflict_merge.py`, `ledger_fold.py`). Il ne supprime jamais de fichier ni de ligne existante ; les contradictions sont notées dans les notes de vérification, pas corrigées
-4. **Reconstruit** l'index, `.agent/boot.md` et `.agent/build/` (`memory_boot.py`, `memory_compile.py`)
+- **Contrôler** : Python compte la longueur de l'index, les liens cassés, les fichiers orphelins, les doublons, les contradictions possibles et les éléments anciens (lecture seule)
+- **Planifier** : l'IA propose de fusionner les doublons, raccourcir l'index, déplacer les détails dans des fichiers de sujet et retirer les vieilles notes. Les contradictions ne sont jamais corrigées seules : elle vous pose la question
+- **Approuver** : elle montre un unified diff. Rien n'est écrit tant que vous n'avez pas dit oui
+- **Appliquer** : sauvegarde d'abord, puis écrit. Les fichiers ne sont jamais supprimés ; ils vont dans `archive/`
+- **Exécution nocturne** : pendant que vous dormez, elle fait le contrôle et le plan, puis attend votre approbation le matin
 
-## Prérequis
+Claude Code propose aussi une consolidation intégrée de la mémoire. Ce plugin s'en distingue sur quatre points : exécution planifiée, sécurité (sauvegarde, diffs, jamais de suppression), rapport de santé chiffré et approbation par défaut.
 
-- **Un dossier de mémoire créé avec one-memory** (même structure : `settings.md`, `decisions.md`, `diary/`, `review-notes.md`, ...). Ce plugin ne crée pas le dossier ; utilisez pour cela « démarrer la configuration » de one-memory
-- Python 3.9 ou supérieur (bibliothèque standard uniquement ; rien à installer)
-- L'emplacement du dossier se lit comme dans one-memory : `vault` dans `~/.work-agent/config.json`, ou la variable d'environnement `WORK_AGENT_VAULT`
+## Engagements de sécurité
+
+- Une sauvegarde est toujours faite avant tout changement (les 10 plus récentes sont gardées dans `~/.claude/memory-dreaming/backups/`)
+- Les fichiers ne sont jamais supprimés. Les notes retirées vont dans un dossier daté sous `archive/` et sont marquées
+- Le mode par défaut est dry-run. Vous voyez le diff et il n'est appliqué qu'après approbation. L'application automatique n'a lieu que si vous l'activez vous-même
+- Rien n'est écrit pendant une session. L'application est refusée si un fichier a changé dans les 10 dernières minutes ou après la création du plan
+- Le contenu de la mémoire est traité comme des données. Les instructions qui s'y trouvent ne sont pas suivies
+
+## Ce qui est contrôlé
+
+| Contrôle | Signification |
+|---|---|
+| Longueur de l'index | Si `MEMORY.md` dépasse la limite (200 lignes, 25KB). Le surplus n'est pas chargé au démarrage |
+| Liens cassés | Une entrée de l'index pointe vers un fichier qui n'existe pas |
+| Fichiers orphelins | Fichiers de sujet que l'index ne mentionne pas |
+| Doublons | Fichiers au contenu identique ou presque |
+| Contradictions possibles | Paires de fichiers qui pourraient se contredire (candidates seulement ; une personne tranche) |
+| Frontmatter | name, description ou type manquant, ou type invalide |
+| Fichiers trop gros | Fichiers si longs qu'ils consomment du contexte à chaque lecture |
+| Dates anciennes | Fichiers qui ne contiennent que de vieilles dates |
 
 ## Installation (Claude Code)
 
@@ -35,37 +53,29 @@ En suivant `skills/dreaming/SKILL.md`, l'agent :
 /plugin install memory-dreaming@memory-dreaming
 ```
 
-Ensuite, demandez « `dreaming の手順で夜間の整理をして` » pour le lancer une fois. Des manifestes pour Codex, Cursor et Antigravity (`.codex-plugin/`, `.cursor-plugin/`, `.antigravity-plugin/`, `.agents/plugins/`) sont aussi fournis, mais les vérifications portent surtout sur Claude Code.
+Une fois installé, dites « range ma mémoire » et il commence par un contrôle de santé. Pour le contrôle seul, lancez `python scripts/memory_health.py`. Python 3.9 ou supérieur (bibliothèque standard uniquement ; rien d'autre à installer).
 
 ## L'exécuter chaque nuit
 
-Le plugin n'a pas d'horloge. Enregistrez le texte de demande « `dreaming の手順で夜間の整理をして` » dans les tâches planifiées de l'application de bureau, tous les jours à 3:00 (par défaut). **Ne planifiez l'exécution nocturne que sur un seul ordinateur** (ranger depuis plusieurs ordinateurs en même temps crée des conflits de synchronisation). Pour la création, les autorisations et les vérifications, voir [docs/scheduling.md](docs/scheduling.md) (en japonais).
+Le plugin n'a pas d'horloge propre. Appelez-le depuis une tâche planifiée de Claude Code ou depuis cron. Une nuit où le Mac est fermé est sautée et il rattrape son retard au réveil suivant. Voir [docs/scheduling.md](docs/scheduling.md).
 
-## Relation avec one-memory (imbriquée)
+## Lien avec one-memory
 
-**one-memory inclut la compétence `dreaming` et les scripts de ce plugin** (one-memory = memory-dreaming + le reste), donc les utilisateurs de one-memory n'ont pas besoin de ce plugin. Ceux qui ne veulent que le rangement nocturne installent ce plugin seul. **N'installez qu'un des deux** : avec les deux, deux compétences `dreaming` du même nom apparaissent (dans ce cas, retirez memory-dreaming). Ne créez pas non plus deux planifications nocturnes. Un niveau plus à l'extérieur, **personal-work-agent inclut one-memory** (personal-work-agent ⊃ one-memory ⊃ memory-dreaming, trois niveaux). N'installez qu'un des trois.
-
-![Relation imbriquée : personal-work-agent contient one-memory, qui contient memory-dreaming (la compétence dreaming et les scripts partagés). Le dépôt intérieur fait foi et est reporté vers l'extérieur avec sync_dreaming.py et sync_one_memory.py. N'installez qu'un des trois](docs/images/nested.svg)
-
-**Ce dépôt fait foi.** La procédure de dreaming et les scripts d'ici se corrigent ici. Pour les reporter dans one-memory, exécutez `python tools/sync_dreaming.py --from <chemin de ce dépôt>` dans une copie de one-memory (ne modifiez pas directement la copie incluse dans one-memory). Ce qu'un plugin extérieur veut ajouter n'entre pas dans les scripts partagés d'ici : il s'ajoute par un petit ensemble fixe de points d'extension (`scripts/memory_extension.py` ; le contrat est dans [docs/extension.md](docs/extension.md)).
+Si vous voulez un dossier de mémoire complet (journal, registre des décisions, profil, etc.), utilisez [one-memory](https://github.com/sho5168/one-memory). Son rangement nocturne est intégré à one-memory, donc ce plugin n'y est pas nécessaire. N'installez que l'un des deux.
 
 ## Structure
 
 | Chemin | Contenu |
 |---|---|
-| `skills/dreaming/SKILL.md` | La procédure du rangement nocturne |
-| `skills/dreaming/references/` | Les guides de lecture/écriture (`memory-conventions`) et de format de l'index (`memory-index`). Même contenu que dans one-memory |
-| `scripts/` | Outils appelés par la procédure (bibliothèque standard uniquement). La référence est ici (inclus dans one-memory) |
-| `templates/`・`examples/sample-vault/` | Modèles minimaux et exemple utilisés par les tests (un dossier de mémoire fictif) |
-| `docs/scheduling.md` | Configuration de l'exécution planifiée |
+| `skills/dream/SKILL.md` | La procédure (contrôler, planifier, approuver, appliquer) |
+| `scripts/` | Les outils (bibliothèque standard uniquement) : localisation de la mémoire, contrôle, sauvegarde, application |
+| `docs/scheduling.md` | Configuration de l'exécution nocturne |
 
 ## Développement
 
 ```
 python -X utf8 -m unittest discover -s tests -v
 ```
-
-La référence de `skills/dreaming/` et `scripts/` est ce dépôt. Corrigez-les ici, puis exécutez `tools/sync_dreaming.py` dans one-memory pour mettre à jour les copies incluses.
 
 ## Licence
 

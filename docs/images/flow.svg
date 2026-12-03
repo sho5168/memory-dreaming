@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="250" viewBox="0 0 960 250" role="img" aria-labelledby="t d" font-family="-apple-system, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', Meiryo, Helvetica, Arial, sans-serif">
+<title id="t">Memory care flow</title>
+<desc id="d">Claude Code memory, then health check, then plan, then approve, then apply. A backup is taken before applying, and retired notes are moved to archive and never deleted.</desc>
+<style>
+:root{--bg:#f6f5f1;--fg:#1f1f1f;--muted:#6b6b6b;--line:#555;--sp:#e9e6f3;--sg:#e3f0e6;--sr:#f6e2de;--ac:#3f3470}
+@media (prefers-color-scheme: dark){:root{--bg:#17181c;--fg:#ececec;--muted:#a3a3a3;--line:#9a9a9a;--sp:#2b2742;--sg:#1f3326;--sr:#3a2422;--ac:#b9aef0}}
+text{fill:var(--fg)} .m{fill:var(--muted)} .b{font-weight:700}
+</style>
+<defs><marker id="ar" viewBox="0 0 14 14" refX="11" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 2 L12 7 L2 12" fill="none" stroke="var(--line)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect x="0" y="0" width="960" height="250" rx="16" fill="var(--bg)"/>
+<text x="480" y="40" font-size="22" text-anchor="middle" class="b">メモリの整理の流れ / Memory care flow</text>
+<rect x="30" y="70" width="164" height="110" rx="12" fill="var(--sp)" stroke="var(--line)" stroke-width="2"/>
+<text x="112" y="108" font-size="17" text-anchor="middle" class="b">Claude Code メモリ</text>
+<text x="112" y="132" font-size="13" text-anchor="middle" class="m">Built-in memory</text>
+<text x="112" y="158" font-size="12" text-anchor="middle">MEMORY.md + topics</text>
+<line x1="198" y1="125" x2="224" y2="125" stroke="var(--line)" stroke-width="2.5" stroke-linecap="round" marker-end="url(#ar)"/>
+<rect x="228" y="70" width="164" height="110" rx="12" fill="var(--sp)" stroke="var(--line)" stroke-width="2"/>
+<text x="310" y="108" font-size="17" text-anchor="middle" class="b">健康診断</text>
+<text x="310" y="132" font-size="13" text-anchor="middle" class="m">Health check</text>
+<text x="310" y="158" font-size="12" text-anchor="middle">numbers, read-only</text>
+<line x1="396" y1="125" x2="422" y2="125" stroke="var(--line)" stroke-width="2.5" stroke-linecap="round" marker-end="url(#ar)"/>
+<rect x="426" y="70" width="164" height="110" rx="12" fill="var(--sp)" stroke="var(--line)" stroke-width="2"/>
+<text x="508" y="108" font-size="17" text-anchor="middle" class="b">計画</text>
+<text x="508" y="132" font-size="13" text-anchor="middle" class="m">Plan</text>
+<text x="508" y="158" font-size="12" text-anchor="middle">LLM drafts, diff shown</text>
+<line x1="594" y1="125" x2="620" y2="125" stroke="var(--line)" stroke-width="2.5" stroke-linecap="round" marker-end="url(#ar)"/>
+<rect x="624" y="70" width="164" height="110" rx="12" fill="var(--sg)" stroke="var(--line)" stroke-width="2"/>
+<text x="706" y="108" font-size="17" text-anchor="middle" class="b">承認</text>
+<text x="706" y="132" font-size="13" text-anchor="middle" class="m">Approve</text>
+<text x="706" y="158" font-size="12" text-anchor="middle">you say yes</text>
+<line x1="792" y1="125" x2="818" y2="125" stroke="var(--line)" stroke-width="2.5" stroke-linecap="round" marker-end="url(#ar)"/>
+<rect x="822" y="70" width="164" height="110" rx="12" fill="var(--sr)" stroke="var(--line)" stroke-width="2"/>
+<text x="904" y="108" font-size="17" text-anchor="middle" class="b">適用</text>
+<text x="904" y="132" font-size="13" text-anchor="middle" class="m">Apply</text>
+<text x="904" y="158" font-size="12" text-anchor="middle">backup first, archive</text>
+<text x="480" y="220" font-size="14" text-anchor="middle" class="m">消さない：古いノートは archive/ へ移す。適用の前に必ず控えを取る / never deletes, always backs up first</text>
+</svg>

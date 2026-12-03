@@ -5,28 +5,46 @@
 
 [日本語](README.md) | [English](README.en.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
-**一款在夜間整理 one-memory 記憶資料夾的外掛。** 它會補回漏寫的日記，把學到的內容移入記憶資料夾，檢查重複、過大與矛盾之處，並重建目錄與索引（夜間整理＝dreaming）。
+**安全地整理 Claude Code 內建記憶的外掛。** 以數字檢查索引過長、連結失效、重複、矛盾與過時的項目，先做備份，只套用你核准的修改。
 
-> 從 [one-memory](https://github.com/sho5168/one-memory) 中單獨拆出 `dreaming` 技能，讓它可以獨立安裝。它不含對話中的記憶讀寫、首次設定與 hook，是只專注於**夜間整理**的元件。（說明書本身是以日語撰寫。）
+> 適用於沒有記憶資料夾（如 one-memory）的使用者。只處理 Claude Code 自己寫入的內建記憶（`~/.claude/projects/<project>/memory/`）。此版本僅支援 Claude Code（Gemini、Codex 與雲端應用程式將於之後的版本支援）。
 
-> 翻譯說明：日語版 [README.md](README.md) 是正本。本文是它的翻譯，更新可能稍有落後。
+> 翻譯說明：以日文版 [README.md](README.md) 為準。本文為譯文，可能落後於原文。
 
-## 它做什麼
+## 功能
 
-![夜間整理的流程：補回日記、移動學到的內容、清理、寫確認備忘、重建目錄與 boot.md、回報](docs/images/nightly-pass.svg)
+![流程：Claude Code 記憶、健康檢查、計畫、核准、套用。套用前先備份，舊筆記移入 archive](docs/images/flow.svg)
 
-代理依照 `skills/dreaming/SKILL.md` 的步驟，執行以下動作：
+Claude Code 啟動時只會讀取 `MEMORY.md` 的前200行或25KB。記憶越積越多，過時內容與重複會把索引擠出上限，重要的記憶就會遺失。`dream` 技能依下列順序整理。
 
-1. **補回**：從本機對話記錄中找出日記「日誌」欄缺少的對話並補上（`scripts/diary_backfill.py`；僅限 Claude Code；不保存對話全文）
-2. **移動所學**：把日記日誌中的內容移到 `profile/` 等資料夾（私人事項不移動）
-3. **清理**：合併重複、拆分過大的檔案、標出矛盾、把舊的決定日誌行依月份歸檔、合併同步衝突副本、合併各裝置的帳冊（`vault_check.py`、`decisions_rollover.py`、`conflict_merge.py`、`ledger_fold.py`）。不刪除檔案，也不丟棄既有的行；矛盾只寫入確認備忘，不擅自修改
-4. **重建**目錄、`.agent/boot.md` 與 `.agent/build/`（`memory_boot.py`、`memory_compile.py`）
+- **檢查**：由 Python 統計索引長度、失效連結、孤立檔案、重複、矛盾候選與過時項目（唯讀）
+- **計畫**：AI 擬出重複項的合併、精簡索引、把細節移入主題檔案、淘汰舊筆記。矛盾不會擅自修正，而是向你詢問
+- **核准**：顯示 unified diff。你說「好」之前不會寫入任何內容
+- **套用**：先備份再寫入。檔案不會被刪除，而是移入 `archive/`
+- **夜間排程**：在你睡覺時完成檢查與計畫，早上等待你的核准
 
-## 前提條件
+Claude Code 本身也有內建的整理功能。本外掛的差異有四點：排程執行、安全措施（備份、差異、絕不刪除）、附數字的健康報告、預設需要核准。
 
-- **由 one-memory 建立的記憶資料夾**（結構相同：`settings.md`、`decisions.md`、`diary/`、`review-notes.md` 等）。本外掛不會建立記憶資料夾；請用 one-memory 的「開始設定」來建立
-- Python 3.9 以上（僅用標準函式庫，不需額外安裝）
-- 記憶資料夾的位置與 one-memory 相同方式讀取：`~/.work-agent/config.json` 中的 `vault`（也可用環境變數 `WORK_AGENT_VAULT`）
+## 安全承諾
+
+- 任何修改之前一定先備份（在 `~/.claude/memory-dreaming/backups/` 保留最新10份）
+- 絕不刪除檔案。淘汰的筆記移入 `archive/` 下的日期資料夾並加上標記
+- 預設是 dry-run。先顯示差異，核准後才套用。只有你自己選擇開啟時，才會不經核准自動套用
+- 工作階段進行中不寫入。最近10分鐘內有檔案被更新，或計畫制定後檔案有變動時，拒絕套用
+- 記憶內容只當作資料。其中寫的指示一律不執行
+
+## 檢查項目
+
+| 項目 | 內容 |
+|---|---|
+| 索引長度 | `MEMORY.md` 是否超過上限（200行、25KB）。超出的部分啟動時不會被讀取 |
+| 連結失效 | 索引指向的檔案不存在 |
+| 孤立檔案 | 索引中沒有列出的主題檔案 |
+| 重複 | 內容相同或幾乎相同的檔案 |
+| 矛盾候選 | 可能互相矛盾的檔案組合（僅為候選，由人判斷） |
+| frontmatter | 缺少 name、description 或 type，或 type 不合法 |
+| 過大的檔案 | 太長、每次讀取都佔用上下文的檔案 |
+| 過時日期 | 只含有舊日期的檔案 |
 
 ## 安裝（Claude Code）
 
@@ -35,37 +53,29 @@
 /plugin install memory-dreaming@memory-dreaming
 ```
 
-安裝後，請說「`dreaming の手順で夜間の整理をして`」，即可當場執行一次。也附有 Codex、Cursor、Antigravity 的清單檔（`.codex-plugin/`、`.cursor-plugin/`、`.antigravity-plugin/`、`.agents/plugins/`），但主要以 Claude Code 驗證過。
+安裝後，說一句「整理一下記憶」，就會從健康檢查開始。只想檢查時，執行 `python scripts/memory_health.py`。需要 Python 3.9 或更新版本（僅用標準函式庫，無須額外安裝）。
 
 ## 每晚執行
 
-外掛本身沒有時鐘。請在桌面應用程式的排程任務中，把請求文字「`dreaming の手順で夜間の整理をして`」登記為每天 3:00（預設）執行。**夜間排程只在一台電腦上設定**（多台電腦同時整理會產生同步衝突）。建立方式、權限與確認方法請見 [docs/scheduling.md](docs/scheduling.md)（日語）。
+外掛本身沒有時鐘。可由 Claude Code 的排程任務或 cron 呼叫。Mac 闔上的夜晚不會執行，下次喚醒時補上。設定方式見 [docs/scheduling.md](docs/scheduling.md)。
 
-## 與 one-memory 的關係（巢狀）
+## 與 one-memory 的關係
 
-**one-memory 內建了本外掛的 `dreaming` 技能與腳本**（one-memory ＝ memory-dreaming ＋ 其他部分）。使用 one-memory 的人不需要安裝本外掛；只想要夜間整理的人，可以單獨安裝本外掛。**兩者只裝其一**（兩個都裝，會出現兩個同名的 `dreaming` 技能，此時請移除 memory-dreaming）。夜間排程也不要重複建立。 再往外一層，**personal-work-agent 內建了 one-memory**（personal-work-agent ⊃ one-memory ⊃ memory-dreaming，三層巢狀）。三者只裝其一。
-
-![巢狀關係：personal-work-agent 包含 one-memory，one-memory 又包含 memory-dreaming（dreaming 技能與共用腳本）。正本在內層儲存庫，透過 sync_dreaming.py 與 sync_one_memory.py 向外同步。三者只裝其一](docs/images/nested.svg)
-
-**本儲存庫是正本。** dreaming 的說明書與這裡的腳本都在這裡修改。要同步到 one-memory，請在 one-memory 的檢出目錄執行 `python tools/sync_dreaming.py --from <本儲存庫的路徑>`（不要直接在 one-memory 裡修改）。 外層外掛想增加的功能，不放進本儲存庫的共用腳本，而是透過固定的少量擴充點（`scripts/memory_extension.py`，約定見 [docs/extension.md](docs/extension.md)）新增。
+如果你想要完整的記憶資料夾（日記、決策紀錄、個人檔案等），請使用 [one-memory](https://github.com/sho5168/one-memory)。它的夜間整理由 one-memory 自己負責，所以不需要本外掛。兩者只裝其一。
 
 ## 結構
 
 | 路徑 | 內容 |
 |---|---|
-| `skills/dreaming/SKILL.md` | 夜間整理的說明書 |
-| `skills/dreaming/references/` | 讀寫規範（`memory-conventions`）與目錄格式（`memory-index`）。內容與 one-memory 的說明書相同 |
-| `scripts/` | 說明書呼叫的工具（僅標準函式庫）。正本在這裡（會內建到 one-memory） |
-| `templates/`・`examples/sample-vault/` | 測試使用的最小範本與範例（虛構的記憶資料夾） |
-| `docs/scheduling.md` | 排程執行的設定 |
+| `skills/dream/SKILL.md` | 整理流程（檢查、計畫、核准、套用） |
+| `scripts/` | 工具（僅標準函式庫）：定位記憶、健康檢查、備份、套用 |
+| `docs/scheduling.md` | 夜間排程的設定 |
 
 ## 開發
 
 ```
 python -X utf8 -m unittest discover -s tests -v
 ```
-
-`skills/dreaming/` 與 `scripts/` 的正本在本儲存庫。先在這裡修改，再到 one-memory 執行 `tools/sync_dreaming.py` 更新內建部分。
 
 ## 授權
 

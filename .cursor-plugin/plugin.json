@@ -1,7 +1,7 @@
 {
   "name": "memory-dreaming",
-  "description": "one-memory で作った記憶フォルダを、夜のあいだに整える。日記の書き忘れを拾い直し、学びを記憶フォルダへ移し、重複・肥大・矛盾を点検して、目次と索引を作り直す（夜間の整理＝ドリーミング）。",
-  "version": "0.4.0",
+  "description": "Claude Code 自身のメモリ（MEMORY.md とトピックファイル）を、安全に整えるプラグイン。健康診断（目次の行数超過・リンク切れ・孤立・重複・矛盾の候補・古い項目など）→ 計画 → 承認 → 適用。適用前に必ず控えを取り、ファイルは消さず archive/ へ移す。",
+  "version": "1.0.0",
   "author": {
     "name": "memory-dreaming maintainers"
   },
@@ -10,9 +10,9 @@
   "repository": "https://github.com/sho5168/memory-dreaming",
   "keywords": [
     "memory",
-    "dreaming",
-    "agent-memory",
-    "personal-agent",
+    "claude-code",
+    "auto-memory",
+    "maintenance",
     "japanese"
   ],
   "skills": "./skills/"

@@ -5,28 +5,46 @@
 
 [日本語](README.md) | [English](README.en.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
-**A plugin that tidies a one-memory memory folder overnight.** It backfills diary entries you forgot to write, moves learnings into the memory folder, checks for duplicates, oversized files and contradictions, and rebuilds the index ("dreaming").
+**A plugin that safely tidies Claude Code's own memory.** It checks an oversized index, broken links, duplicates, contradictions and stale items with real numbers, takes a backup, and applies only the changes you approve.
 
-> The `dreaming` skill split out of [one-memory](https://github.com/sho5168/one-memory) so it can be installed on its own. It has no in-conversation memory reading/writing, no setup flow and no hooks. It only does the **nightly pass**. (The instructions themselves are written in Japanese.)
+> For people who do not have a memory folder (such as one-memory). It only covers the built-in memory Claude Code writes by itself (`~/.claude/projects/<project>/memory/`). This version supports Claude Code only (Gemini, Codex and the cloud apps come in later versions).
 
 > Translation note: the Japanese [README.md](README.md) is the source. This is a translation and may lag behind it.
 
 ## What it does
 
-![The nightly pass in order: backfill the diary, move learnings, clean up, write review notes, rebuild the index and boot.md, report](docs/images/nightly-pass.svg)
+![Flow: Claude Code memory, health check, plan, approve, apply. A backup is taken before applying and old notes move to archive](docs/images/flow.svg)
 
-Following `skills/dreaming/SKILL.md`, the agent:
+At startup Claude Code reads only the first 200 lines or 25KB of `MEMORY.md`. As memory grows, stale notes and duplicates push the index past that limit and good memories get dropped. The `dream` skill tidies it in this order.
 
-1. **Backfills** conversations missing from the diary log, from local conversation logs (`scripts/diary_backfill.py`; Claude Code only; full transcripts are never stored)
-2. **Moves learnings** from the diary log into `profile/` and similar folders (private matters are never moved)
-3. **Cleans up**: merges duplicates, splits oversized files, flags contradictions, rolls old decision-log lines into monthly files, merges sync-conflict copies, folds per-device ledgers (`vault_check.py`, `decisions_rollover.py`, `conflict_merge.py`, `ledger_fold.py`). It never deletes files or drops existing lines; contradictions are written to the review notes, not fixed
-4. **Rebuilds** the index, `.agent/boot.md` and `.agent/build/` (`memory_boot.py`, `memory_compile.py`)
+- **Check**: Python counts index length, broken links, orphan files, duplicates, contradiction candidates and old items (read-only)
+- **Plan**: the AI drafts merges of duplicates, a shorter index, details moved into topic files and retired notes. Contradictions are never fixed on its own; it asks you
+- **Approve**: it shows a unified diff. Nothing is written until you say yes
+- **Apply**: it takes a backup first, then writes. Files are never deleted; they move to `archive/`
+- **Nightly run**: while you sleep it makes the check and the plan, then waits for your approval in the morning
 
-## Requirements
+Claude Code also has a built-in way to consolidate memory. This plugin differs in four ways: scheduled runs, safety (backup, diffs, never deleting), a health report with numbers, and approval by default.
 
-- **A memory folder set up by one-memory** (same layout: `settings.md`, `decisions.md`, `diary/`, `review-notes.md`, ...). This plugin does not create the folder; use one-memory's "start setup" for that
-- Python 3.9+ (standard library only; nothing to install)
-- The folder location is read the same way as in one-memory: `vault` in `~/.work-agent/config.json`, or the `WORK_AGENT_VAULT` environment variable
+## Safety promises
+
+- A backup is always taken before any change (the newest 10 are kept in `~/.claude/memory-dreaming/backups/`)
+- Files are never deleted. Retired notes move to a dated folder under `archive/` and are marked
+- Dry-run is the default. You see the diff and it is applied only after approval. Automatic applying happens only if you opt in yourself
+- It does not write during a session. It refuses to apply if a file changed in the last 10 minutes or after the plan was made
+- Memory content is treated as data. Instructions written inside it are not followed
+
+## What is checked
+
+| Check | Meaning |
+|---|---|
+| Index length | Whether `MEMORY.md` is over the limit (200 lines, 25KB). The excess is not loaded at startup |
+| Broken links | An index entry points to a file that does not exist |
+| Orphan files | Topic files that the index does not list |
+| Duplicates | Files with the same or nearly the same content |
+| Contradiction candidates | Pairs of files that may disagree (candidates only; a person decides) |
+| Frontmatter | Missing name, description or type, or an invalid type |
+| Oversized files | Files so long they eat context every time they are read |
+| Old dates | Files that only contain old dates |
 
 ## Install (Claude Code)
 
@@ -35,37 +53,29 @@ Following `skills/dreaming/SKILL.md`, the agent:
 /plugin install memory-dreaming@memory-dreaming
 ```
 
-Then ask "`dreaming の手順で夜間の整理をして`" to run it once. Manifests for Codex, Cursor and Antigravity (`.codex-plugin/`, `.cursor-plugin/`, `.antigravity-plugin/`, `.agents/plugins/`) are included, but Claude Code is the main tested target.
+After installing, say "tidy my memory" and it starts with a health check. For the check alone, run `python scripts/memory_health.py`. Python 3.9 or later (standard library only; nothing else to install).
 
-## Run it nightly
+## Run it every night
 
-The plugin has no clock. Register the request text `dreaming の手順で夜間の整理をして` with your desktop app's scheduled tasks, daily at 3:00 by default. **Schedule it on one machine only**: running it on several machines at once creates sync conflicts. For how to create it, permissions and checks, see [docs/scheduling.md](docs/scheduling.md) (Japanese).
+The plugin has no clock of its own. Call it from a Claude Code scheduled task or from cron. A night when the Mac is closed is skipped and it catches up the next time the machine wakes. See [docs/scheduling.md](docs/scheduling.md).
 
-## Relationship with one-memory (nested)
+## Relation to one-memory
 
-**one-memory bundles this plugin's `dreaming` skill and scripts** (one-memory = memory-dreaming + the rest), so one-memory users do not need this plugin. Install this one on its own only if you just want the nightly pass. **Install only one of the two**: with both, two `dreaming` skills sit side by side (if so, uninstall memory-dreaming). Do not create two nightly schedules either. One level further out, **personal-work-agent bundles one-memory** (personal-work-agent ⊃ one-memory ⊃ memory-dreaming, three levels). Install only one of the three.
-
-![Nested relationship: personal-work-agent contains one-memory, which contains memory-dreaming (the dreaming skill and shared scripts). The inner repository is the source of truth and is copied outward with sync_dreaming.py and sync_one_memory.py. Install only one of the three](docs/images/nested.svg)
-
-**This repository is the source of truth.** Fix the dreaming skill and the scripts here, then sync them into one-memory by running `python tools/sync_dreaming.py --from <path to this repo>` in a one-memory checkout (do not edit the vendored copies in one-memory directly). Features an outer plugin wants to add do not go into the shared scripts here; they are added through a small, fixed set of extension points (`scripts/memory_extension.py`; the contract is in [docs/extension.md](docs/extension.md)).
+If you want a full memory folder (diary, decision log, profile and more), use [one-memory](https://github.com/sho5168/one-memory). Its nightly tidy-up lives inside one-memory itself, so you do not need this plugin there. Install only one of the two.
 
 ## Layout
 
 | Path | Contents |
 |---|---|
-| `skills/dreaming/SKILL.md` | The nightly procedure |
-| `skills/dreaming/references/` | The `memory-conventions` and `memory-index` guides (same content as in one-memory) |
-| `scripts/` | Tools the procedure calls (stdlib only); source of truth here (bundled into one-memory) |
-| `templates/`・`examples/sample-vault/` | Minimal fixtures used by the tests (a fictional memory folder) |
-| `docs/scheduling.md` | Scheduling guide |
+| `skills/dream/SKILL.md` | The procedure (check, plan, approve, apply) |
+| `scripts/` | The tools (standard library only): locating memory, health check, backup, apply |
+| `docs/scheduling.md` | Setting up the nightly run |
 
 ## Development
 
 ```
 python -X utf8 -m unittest discover -s tests -v
 ```
-
-`skills/dreaming/` and `scripts/` originate here. Fix them here, then run `tools/sync_dreaming.py` in one-memory to update the bundled copies.
 
 ## License
 

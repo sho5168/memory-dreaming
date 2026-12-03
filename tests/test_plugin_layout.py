@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / 'scripts'
-SKILL = ROOT / 'skills' / 'dreaming' / 'SKILL.md'
+SKILL = ROOT / 'skills' / 'dream' / 'SKILL.md'
 
 
 def load(relative):
@@ -26,9 +26,16 @@ def local_imports(path):
 
 
 class PluginLayout(unittest.TestCase):
+    def test_versions_agree_everywhere(self):
+        for relative in ('.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.cursor-plugin/plugin.json',
+                         '.antigravity-plugin/plugin.json'):
+            self.assertEqual(load(relative)['version'], '1.0.0', relative)
+        self.assertEqual(load('.claude-plugin/marketplace.json')['plugins'][0]['version'], '1.0.0')
+
     def test_manifests_are_valid_and_named(self):
         data = load('.claude-plugin/plugin.json')
         self.assertEqual(data['name'], 'memory-dreaming')
+        self.assertEqual(data['version'], '1.0.0')
         market = load('.claude-plugin/marketplace.json')
         self.assertEqual(market['name'], 'memory-dreaming')
         self.assertEqual([p['name'] for p in market['plugins']], ['memory-dreaming'])
@@ -47,20 +54,13 @@ class PluginLayout(unittest.TestCase):
         text = SKILL.read_text(encoding='utf-8')
         m = re.match(r'---\n(.*?)\n---\n', text, re.S)
         self.assertIsNotNone(m)
-        self.assertIn('name: dreaming', m.group(1).splitlines())
+        self.assertIn('name: dream', m.group(1).splitlines())
         self.assertIn('description:', m.group(1))
-
-    def test_references_exist(self):
-        text = SKILL.read_text(encoding='utf-8')
-        for name in sorted(set(re.findall(r'references/([\w-]+\.md)', text))):
-            self.assertTrue((SKILL.parent / 'references' / name).is_file(), name)
-        for name in ('memory-conventions.md', 'memory-index.md'):
-            self.assertIn('references/' + name, text)
 
     def test_scripts_named_in_skill_exist(self):
         text = SKILL.read_text(encoding='utf-8')
-        named = set(re.findall(r'scripts/(\w+)\.py', text))
-        self.assertTrue(named)
+        named = set(re.findall(r'scripts>?/(\w+)\.py', text))
+        self.assertEqual(named, {'claude_memory', 'memory_health', 'memory_backup', 'memory_apply'})
         for name in sorted(named):
             self.assertTrue((SCRIPTS / (name + '.py')).is_file(), name)
 
