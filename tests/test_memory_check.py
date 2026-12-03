@@ -51,7 +51,7 @@ class Check(HomeCase):
         self.write('MEMORY.md', 'x' * 26000 + '\n')
         r = self.report()
         self.assertTrue(r['index']['over_limit'])
-        self.assertEqual(r['index']['dropped_lines'], 0)
+        self.assertEqual(r['index']['dropped_lines'], 1)  # 途中で切れる行も落ちる
 
     def test_near_limit(self):
         self.write('MEMORY.md', '\n'.join('line' for _ in range(170)))

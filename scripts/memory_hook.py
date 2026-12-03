@@ -102,7 +102,13 @@ def locate(event):
     if isinstance(cwd, str) and cwd:
         candidates.append(projects_root / project_name_for_cwd(cwd))
     for proj in candidates:
-        if proj.parent == projects_root and (proj / 'memory').is_dir():
+        if proj.name in ('', '.', '..'):
+            continue
+        try:
+            same_root = proj.resolve().parent == projects_root.resolve()
+        except OSError:
+            continue
+        if same_root and (proj / 'memory').is_dir():
             return {'name': proj.name, 'memory_dir': proj / 'memory'}
     return None
 
@@ -115,10 +121,13 @@ def quick_scan(memory_dir):
     except OSError:
         raw = b''
     count, total = 0, len(raw)
-    for dirpath, dirnames, filenames in os.walk(str(memory_dir)):
-        dirnames[:] = [d for d in dirnames if d != cm.ARCHIVE_DIR]
+    top = str(memory_dir)
+    for dirpath, dirnames, filenames in os.walk(top):
+        at_top = dirpath == top
+        if at_top:  # archive/ と MEMORY.md は、直下のものだけ除く（claude_memory.topic_files と同じ）
+            dirnames[:] = [d for d in dirnames if d != cm.ARCHIVE_DIR]
         for fn in filenames:
-            if fn.endswith('.md') and fn != cm.INDEX_NAME:
+            if fn.endswith('.md') and not (at_top and fn == cm.INDEX_NAME):
                 count += 1
                 try:
                     total += os.path.getsize(os.path.join(dirpath, fn))
@@ -139,7 +148,7 @@ def findings(report):
     ix = report['index']
     items = []
     if ix['over_limit']:
-        items.append((0, '目次 MEMORY.md が上限超過（起動時に落ちる行 %d）' % ix['dropped_lines']))
+        items.append((0, '目次 MEMORY.md が上限超過（起動時に%s）' % mc.over_text(ix)))
     elif ix['near_limit']:
         items.append((1, '目次 MEMORY.md が上限に近い（%d 行・%d バイト）' % (ix['lines'], ix['bytes'])))
     dups = [d for d in report['duplicates'] if d['kind'] == 'duplicate']

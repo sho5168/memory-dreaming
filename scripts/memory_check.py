@@ -70,6 +70,35 @@ def newest_date(text):
     return max(found) if found else None
 
 
+def dropped_lines(raw):
+    """起動時に読まれない行数。行数の上限とバイト数の上限の、先に当たるほうで切れる（途中で切れた行も落ちる）。"""
+    lines = raw.decode('utf-8', 'replace').splitlines(True)
+    kept, used = 0, 0
+    for line in lines[:cm.INDEX_MAX_LINES]:
+        used += len(line.encode('utf-8'))
+        if used > cm.INDEX_MAX_BYTES:
+            break
+        kept += 1
+    return len(lines) - kept
+
+
+def over_text(ix):
+    """上限超過の言い方（行数・バイト数のどちらで落ちるかが分かるように）。"""
+    text = '落ちる行 %d' % ix['dropped_lines']
+    if ix.get('dropped_bytes'):
+        text += '・%d バイト超過' % ix['dropped_bytes']
+    return text
+
+
+def is_inside(memory_dir, rel):
+    """リンク先（相対パス）の実体がメモリフォルダの中か。絶対パスや .. で外へ出るものは False。"""
+    try:
+        (Path(memory_dir) / rel).resolve().relative_to(Path(memory_dir).resolve())
+        return True
+    except (ValueError, OSError):
+        return False
+
+
 def analyze(memory_dir, today=None, now=None, claude_md=None):
     memory_dir = Path(memory_dir)
     now = time.time() if now is None else now
@@ -85,7 +114,8 @@ def analyze(memory_dir, today=None, now=None, claude_md=None):
         'exists': index_path.is_file(), 'lines': len(lines), 'bytes': len(raw), 'entries': len(entries),
         'max_lines': cm.INDEX_MAX_LINES, 'max_bytes': cm.INDEX_MAX_BYTES,
         'over_limit': len(lines) > cm.INDEX_MAX_LINES or len(raw) > cm.INDEX_MAX_BYTES,
-        'dropped_lines': max(len(lines) - cm.INDEX_MAX_LINES, 0),
+        'dropped_lines': dropped_lines(raw),
+        'dropped_bytes': max(len(raw) - cm.INDEX_MAX_BYTES, 0),
         'near_limit': len(lines) > cm.INDEX_MAX_LINES * 0.8 or len(raw) > cm.INDEX_MAX_BYTES * 0.8,
     }
 
@@ -96,6 +126,9 @@ def analyze(memory_dir, today=None, now=None, claude_md=None):
         if cm.is_external(e['target']):
             continue
         rel = cm.normalize_target(e['target'])
+        if not is_inside(memory_dir, rel):
+            broken.append({'line': e['line'], 'title': e['title'], 'target': e['target'], 'outside': True})
+            continue
         linked.add(rel)
         if rel not in files and not (memory_dir / rel).is_file():
             broken.append({'line': e['line'], 'title': e['title'], 'target': e['target']})
@@ -165,13 +198,13 @@ def render_text(r):
     out = ['メモリの点検: %s' % r['memory_dir'],
            '- 目次 MEMORY.md: %d 行 / %d バイト / %d 項目（上限 %d 行・%dKB。超えた分は起動時に読まれない）%s' % (
                ix['lines'], ix['bytes'], ix['entries'], ix['max_lines'], ix['max_bytes'] // 1024,
-               ' → 超過（落ちる行 %d）' % ix['dropped_lines'] if ix['over_limit']
+               ' → 超過（%s）' % over_text(ix) if ix['over_limit']
                else (' → 上限に近い' if ix['near_limit'] else '')),
            '- トピックファイル: %d 件' % r['counts']['topic_files']]
     if not ix['exists']:
         out.append('- 目次 MEMORY.md が無い')
     for b in r['broken_links']:
-        out.append('- 目次のリンク切れ（%d 行目）: %s' % (b['line'], b['target']))
+        out.append('- 目次のリンク切れ（%d 行目）: %s%s' % (b['line'], b['target'], '（メモリフォルダの外）' if b.get('outside') else ''))
     for o in r['orphans']:
         out.append('- 目次に無いファイル: %s' % o)
     for d in r['duplicates']:

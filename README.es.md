@@ -7,7 +7,7 @@
 
 **Un plugin que ordena con seguridad la memoria propia de Claude Code.** Revisa con cifras un índice demasiado largo, enlaces rotos, duplicados, contradicciones y elementos antiguos, hace una copia de seguridad y aplica solo los cambios que apruebes. Una vez instalado, revisa de forma automática y solo avisa cuando hace falta.
 
-> Para quien no tiene una carpeta de memoria (como one-memory). Solo cubre la memoria integrada que Claude Code escribe por sí mismo (`~/.claude/projects/<project>/memory/`). Esta versión solo admite Claude Code (Gemini, Codex y las apps en la nube llegarán en versiones posteriores).
+> Para quien no tiene una carpeta de memoria (como one-memory). Solo cubre la memoria integrada que Claude Code escribe por sí mismo (`~/.claude/projects/<project>/memory/`). Esta versión solo ordena la memoria de Claude Code. Incluye manifiestos para Codex, Cursor y Antigravity para poder instalarla allí, pero lo que ordena sigue siendo solo la memoria de Claude Code (Gemini y las apps en la nube llegarán en versiones posteriores).
 
 > Nota de traducción: el [README.md](README.md) en japonés es el original. Esto es una traducción y puede ir por detrás.
 
@@ -17,7 +17,7 @@
 
 Al arrancar, Claude Code solo lee las primeras 200 líneas o 25KB de `MEMORY.md`. Cuando la memoria crece, las notas viejas y los duplicados empujan el índice más allá de ese límite y se pierden recuerdos valiosos. Una vez instalado, este plugin funciona por sí solo.
 
-1. **Revisión (automática)**: al comenzar cada sesión, el plugin revisa la memoria. Es de solo lectura y se ejecuta como máximo una vez cada 20 horas por proyecto (siempre, si el índice supera el límite). Python cuenta la longitud del índice, enlaces rotos, archivos huérfanos, duplicados, posibles contradicciones y elementos antiguos
+1. **Revisión (automática)**: al comenzar cada sesión, el plugin revisa la memoria. Es de solo lectura y se ejecuta como máximo una vez cada 20 horas por proyecto (siempre, si el índice supera el límite). Python cuenta la longitud del índice (por encima o cerca del límite), enlaces rotos, duplicados, archivos huérfanos, frontmatter incompleto y archivos demasiado grandes, y eso decide si avisa. Las posibles contradicciones y los elementos antiguos no forman parte de este aviso; los encuentra la revisión completa del skill dream
 2. **Aviso (solo cuando hace falta)**: solo cuando conviene ordenar, Claude pregunta una vez, en una pausa natural de tu petición, si quieres que lo ordene. Si no hace falta, no dice nada
 3. **Plan y aprobación**: si dices que sí, la IA propone fusionar duplicados, acortar el índice, mover detalles a archivos de tema y retirar notas, y muestra un diff unificado. Las contradicciones nunca se corrigen solas; te lo pregunta. No se escribe nada hasta que apruebes
 4. **Aplicación**: primero hace una copia y luego escribe. Los archivos nunca se borran; pasan a `archive/`

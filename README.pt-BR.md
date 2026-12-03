@@ -7,7 +7,7 @@
 
 **Um plugin que organiza com segurança a memória própria do Claude Code.** Verifica com números um índice grande demais, links quebrados, duplicatas, contradições e itens antigos, faz um backup e aplica só as mudanças que você aprovar. Depois de instalado, verifica automaticamente e só avisa quando necessário.
 
-> Para quem não tem uma pasta de memória (como o one-memory). Cobre apenas a memória embutida que o próprio Claude Code escreve (`~/.claude/projects/<project>/memory/`). Esta versão só oferece suporte ao Claude Code (Gemini, Codex e os apps na nuvem ficam para versões futuras).
+> Para quem não tem uma pasta de memória (como o one-memory). Cobre apenas a memória embutida que o próprio Claude Code escreve (`~/.claude/projects/<project>/memory/`). Esta versão organiza apenas a memória do Claude Code. Há manifestos para Codex, Cursor e Antigravity, para que possa ser instalada lá, mas o que ela organiza continua sendo só a memória do Claude Code (Gemini e os apps na nuvem ficam para versões futuras).
 
 > Nota de tradução: o [README.md](README.md) em japonês é o original. Esta é uma tradução e pode estar atrasada.
 
@@ -17,7 +17,7 @@
 
 Ao iniciar, o Claude Code lê apenas as primeiras 200 linhas ou 25KB do `MEMORY.md`. Quando a memória cresce, notas velhas e duplicatas empurram o índice além desse limite e boas memórias se perdem. Depois de instalado, este plugin funciona sozinho.
 
-1. **Verificação (automática)**: no início de cada sessão, o plugin verifica a memória. É somente leitura e roda no máximo uma vez a cada 20 horas por projeto (sempre, se o índice passou do limite). O Python conta o tamanho do índice, links quebrados, arquivos órfãos, duplicatas, candidatas a contradição e itens antigos
+1. **Verificação (automática)**: no início de cada sessão, o plugin verifica a memória. É somente leitura e roda no máximo uma vez a cada 20 horas por projeto (sempre, se o índice passou do limite). O Python conta o tamanho do índice (acima ou perto do limite), links quebrados, duplicatas, arquivos órfãos, frontmatter incompleto e arquivos grandes demais, e isso decide se há aviso. Candidatas a contradição e itens antigos não entram nesse aviso; a verificação completa do skill dream é que os encontra
 2. **Aviso (só quando necessário)**: somente quando é preciso organizar, o Claude pergunta uma vez, numa pausa natural do seu pedido, se você quer que organize. Se não for preciso, não diz nada
 3. **Plano e aprovação**: se você disser sim, a IA propõe unir duplicatas, encurtar o índice, mover detalhes para arquivos de tópico e aposentar notas, e mostra um diff unificado. Contradições nunca são corrigidas sozinhas; ela pergunta a você. Nada é escrito até você aprovar
 4. **Aplicação**: primeiro faz um backup, depois escreve. Arquivos nunca são apagados; vão para `archive/`
