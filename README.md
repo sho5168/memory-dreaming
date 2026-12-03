@@ -5,7 +5,7 @@
 
 [日本語](README.md) | [English](README.en.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
-**Claude Code 自身のメモリを、安全に整えるプラグイン。** 目次の肥大・リンク切れ・重複・矛盾・古い項目を数字で点検し、控えを取ってから、承認された変更だけを適用する。 入れるだけで自動で点検し、必要なときだけ声をかける。
+**Claude Code 自身のメモリを、安全に整えるプラグイン。** 目次の肥大・リンク切れ・重複・矛盾・古い項目を数字で点検し、控えを取ってから、承認された変更だけを適用する。入れるだけで自動で点検し、必要なときだけ声をかける。
 
 > 記憶フォルダ（one-memory など）を持たない人向け。対象は、Claude Code が自分で書く組み込みメモリ（`~/.claude/projects/<project>/memory/`）だけ。この版は Claude Code だけに対応（Gemini・Codex・クラウドのアプリは、あとの版で）。
 
