@@ -41,11 +41,11 @@
 
 ## one-memory との関係（入れ子）
 
-**one-memory は、このプラグインの `dreaming` スキルとスクリプトを同梱している**（one-memory ＝ memory-dreaming ＋ それ以外）。one-memory を使う人は、このプラグインを入れなくてよい。夜間の整理だけがほしい人が、このプラグインを単体で入れる。**どちらか一方だけ入れる**（両方入れると同じ名前の `dreaming` スキルが2つ並ぶ。その場合は memory-dreaming を外す）。夜間の定期実行も、重ねて作らない。
+**one-memory は、このプラグインの `dreaming` スキルとスクリプトを同梱している**（one-memory ＝ memory-dreaming ＋ それ以外）。one-memory を使う人は、このプラグインを入れなくてよい。夜間の整理だけがほしい人が、このプラグインを単体で入れる。**どちらか一方だけ入れる**（両方入れると同じ名前の `dreaming` スキルが2つ並ぶ。その場合は memory-dreaming を外す）。夜間の定期実行も、重ねて作らない。 さらに外側では、**personal-work-agent が one-memory を同梱している**（personal-work-agent ⊃ one-memory ⊃ memory-dreaming の3段の入れ子）。3つのうち、どれか1つだけ入れる。
 
-![入れ子の関係：one-memory が memory-dreaming（dreaming スキルと共有スクリプト）を含む。正本はこのリポジトリで、sync_dreaming.py で one-memory へ写す。どちらか一方だけ入れる](docs/images/nested.svg)
+![入れ子の関係：personal-work-agent が one-memory を、one-memory が memory-dreaming（dreaming スキルと共有スクリプト）を含む。正本は内側のリポジトリで、sync_dreaming.py と sync_one_memory.py で外側へ写す。3つのうち1つだけ入れる](docs/images/nested.svg)
 
-**このリポジトリが正本**。`dreaming` の手順書と、ここにあるスクリプトは、ここで直す。one-memory へは、one-memory のチェックアウトで `python tools/sync_dreaming.py --from <このリポジトリのパス>` を実行して写す（one-memory 側で直接直さない）。
+**このリポジトリが正本**。`dreaming` の手順書と、ここにあるスクリプトは、ここで直す。one-memory へは、one-memory のチェックアウトで `python tools/sync_dreaming.py --from <このリポジトリのパス>` を実行して写す（one-memory 側で直接直さない）。 外側のプラグインが足したい機能は、このリポジトリの共有スクリプトに入れず、決まった小さな差し込み口（`scripts/memory_extension.py`。契約は [docs/extension.md](docs/extension.md)）から足す。
 
 ## 構成
 

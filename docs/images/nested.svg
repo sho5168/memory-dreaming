@@ -1,31 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" role="img" aria-labelledby="t d" font-family="-apple-system, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', Meiryo, Helvetica, Arial, sans-serif">
-<title id="t">one-memory contains memory-dreaming</title>
-<desc id="d">one-memory (memory folder, settings, hooks, setup) contains memory-dreaming (dreaming skill and shared scripts). This repository is the source of truth; its files are synced into one-memory with tools/sync_dreaming.py. Install only one of the two.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="500" viewBox="0 0 960 500" role="img" aria-labelledby="t d" font-family="-apple-system, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', Meiryo, Helvetica, Arial, sans-serif">
+<title id="t">personal-work-agent contains one-memory, which contains memory-dreaming</title>
+<desc id="d">Three nested Claude Code plugins. personal-work-agent (the outermost: connectors, tasks, work skills) contains one-memory (memory folder, settings, hooks, setup), which contains memory-dreaming (the dreaming skill and shared scripts). Each inner plugin is the source of truth for the copy inside the next one out: memory-dreaming is copied into one-memory with tools/sync_dreaming.py, and one-memory is copied into personal-work-agent with tools/sync_one_memory.py. Install only one of the three.</desc>
 <style>
-:root{--bg:#f6f5f1;--fg:#1f1f1f;--muted:#6b6b6b;--line:#555;--sp:#e9e6f3;--sg:#e3f0e6;--sr:#f6e2de;--card:#ffffff;--ac:#3f3470}
-@media (prefers-color-scheme: dark){:root{--bg:#17181c;--fg:#ececec;--muted:#a3a3a3;--line:#9a9a9a;--sp:#2b2742;--sg:#1f3326;--sr:#3a2422;--card:#23252b;--ac:#b9aef0}}
-text{fill:var(--fg)} .m{fill:var(--muted)} .b{font-weight:700} .ac{fill:var(--ac)}
+:root{--bg:#f6f5f1;--fg:#1f1f1f;--muted:#6b6b6b;--line:#555;--s1:#e8eef8;--sp:#e9e6f3;--sg:#e3f0e6;--card:#ffffff;--ac:#3f3470;--ac1:#2f5a8f}
+@media (prefers-color-scheme: dark){:root{--bg:#17181c;--fg:#ececec;--muted:#a3a3a3;--line:#9a9a9a;--s1:#202a3a;--sp:#2b2742;--sg:#1f3326;--card:#23252b;--ac:#b9aef0;--ac1:#8fb4e8}}
+text{fill:var(--fg)} .m{fill:var(--muted)} .b{font-weight:700}
 .ln{stroke:var(--line);stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <defs><marker id="ar" viewBox="0 0 14 14" refX="11" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 2 L12 7 L2 12" fill="none" stroke="var(--line)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
-<rect x="0" y="0" width="960" height="420" rx="16" fill="var(--bg)"/>
-<rect x="40" y="70" width="880" height="270" rx="18" fill="var(--sp)" stroke="var(--ac)" stroke-width="3"/>
-<text x="64" y="104" font-size="24" class="b">one-memory</text>
-<text x="64" y="128" font-size="14" class="m">記憶の読み書き・初回設定・フックなど + 同梱の dreaming</text>
-<text x="480" y="38" font-size="22" text-anchor="middle" class="b">入れ子の関係 / Nested</text>
-<rect x="64" y="150" width="400" height="170" rx="14" fill="var(--card)" stroke="var(--line)" stroke-width="2.2"/>
-<text x="84" y="182" font-size="20" class="b">その他の部品 / the rest</text>
-<text x="84" y="214" font-size="15">会話中の記憶の読み書き</text>
-<text x="84" y="240" font-size="15">「設定を始める」（初回設定）</text>
-<text x="84" y="266" font-size="15">フック・朝の予定など</text>
-<rect x="496" y="150" width="400" height="170" rx="14" fill="var(--sg)" stroke="var(--ac)" stroke-width="2.6"/>
-<text x="516" y="182" font-size="20" class="b">memory-dreaming</text>
-<text x="516" y="214" font-size="15">dreaming スキル（SKILL.md）</text>
-<text x="516" y="240" font-size="15">共有のスクリプト（scripts/）</text>
-<text x="516" y="266" font-size="15">正本はこのリポジトリ / source of truth</text>
-<rect x="496" y="364" width="400" height="38" rx="19" fill="var(--card)" stroke="var(--line)" stroke-width="2.2"/><text x="696" y="389" font-size="14" text-anchor="middle">このリポジトリ（正本） / this repo</text>
-<path d="M696 362 L696 326" class="ln" marker-end="url(#ar)"/>
-<text x="712" y="350" font-size="14" class="b">tools/sync_dreaming.py</text>
-<text x="64" y="388" font-size="15" class="b">どちらか一方だけ入れる / install only one</text>
-<text x="64" y="408" font-size="13" class="m">両方入れると dreaming スキルが2つ並ぶ。夜間の定期実行も1台だけ</text>
+<rect x="0" y="0" width="960" height="500" rx="16" fill="var(--bg)"/>
+<text x="480" y="36" font-size="22" text-anchor="middle" class="b">入れ子の関係 / Nested</text>
+<rect x="30" y="56" width="900" height="360" rx="18" fill="var(--s1)" stroke="var(--ac1)" stroke-width="3"/>
+<text x="54" y="90" font-size="24" class="b">personal-work-agent</text>
+<text x="54" y="112" font-size="14" class="m">予定・メール・仕事のスキルなど / connectors, tasks, work skills</text>
+<rect x="54" y="128" width="852" height="270" rx="16" fill="var(--sp)" stroke="var(--ac)" stroke-width="3"/>
+<text x="76" y="160" font-size="22" class="b">one-memory</text>
+<text x="76" y="182" font-size="14" class="m">記憶の読み書き・初回設定・フック / memory folder, setup, hooks</text>
+<rect x="470" y="196" width="418" height="186" rx="14" fill="var(--sg)" stroke="var(--ac)" stroke-width="2.6"/>
+<text x="490" y="226" font-size="20" class="b">memory-dreaming</text>
+<text x="490" y="254" font-size="15">dreaming スキル（SKILL.md）</text>
+<text x="490" y="278" font-size="15">共有のスクリプト（scripts/）</text>
+<text x="490" y="302" font-size="15">夜間の記憶の整理 / nightly memory pass</text>
+<rect x="76" y="204" width="360" height="82" rx="12" fill="var(--card)" stroke="var(--line)" stroke-width="2"/>
+<text x="94" y="232" font-size="16" class="b">one-memory だけのもの</text>
+<text x="94" y="256" font-size="14">setup・memory-core・フック・doctor</text>
+<rect x="76" y="298" width="360" height="84" rx="12" fill="var(--card)" stroke="var(--line)" stroke-width="2"/>
+<text x="94" y="326" font-size="16" class="b">memory-dreaming の写し</text>
+<text x="94" y="350" font-size="14">tools/sync_dreaming.py で写す</text>
+<text x="94" y="370" font-size="13" class="m">正本は memory-dreaming / source of truth</text>
+<path d="M436 340 L466 340" class="ln" marker-end="url(#ar)"/>
+<text x="54" y="440" font-size="15" class="b">正本は内側から外側へ写す / copies flow outward</text>
+<text x="54" y="462" font-size="13" class="m">memory-dreaming → one-memory: sync_dreaming.py ／ one-memory → personal-work-agent: sync_one_memory.py</text>
+<text x="54" y="484" font-size="13" class="m">3つのうち、どれか1つだけ入れる / install only one of the three（同じ名前のスキルが重なるため）</text>
 </svg>

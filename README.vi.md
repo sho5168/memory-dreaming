@@ -43,11 +43,11 @@ Plugin không có đồng hồ. Hãy đăng ký câu yêu cầu "`dreaming の�
 
 ## Quan hệ với one-memory (lồng nhau)
 
-**one-memory đã kèm sẵn kỹ năng `dreaming` và các script của plugin này** (one-memory = memory-dreaming + phần còn lại), nên người dùng one-memory không cần cài plugin này. Ai chỉ cần dọn dẹp ban đêm thì cài riêng plugin này. **Chỉ cài một trong hai**: cài cả hai sẽ có hai kỹ năng `dreaming` trùng tên (khi đó hãy gỡ memory-dreaming). Cũng đừng tạo hai lịch chạy ban đêm.
+**one-memory đã kèm sẵn kỹ năng `dreaming` và các script của plugin này** (one-memory = memory-dreaming + phần còn lại), nên người dùng one-memory không cần cài plugin này. Ai chỉ cần dọn dẹp ban đêm thì cài riêng plugin này. **Chỉ cài một trong hai**: cài cả hai sẽ có hai kỹ năng `dreaming` trùng tên (khi đó hãy gỡ memory-dreaming). Cũng đừng tạo hai lịch chạy ban đêm. Ở lớp ngoài hơn nữa, **personal-work-agent kèm sẵn one-memory** (personal-work-agent ⊃ one-memory ⊃ memory-dreaming, lồng ba lớp). Chỉ cài một trong ba.
 
-![Quan hệ lồng nhau: one-memory chứa memory-dreaming (kỹ năng dreaming và các script dùng chung). Kho này là bản gốc và được đồng bộ vào one-memory bằng sync_dreaming.py. Chỉ cài một trong hai](docs/images/nested.svg)
+![Quan hệ lồng nhau: personal-work-agent chứa one-memory, one-memory chứa memory-dreaming (kỹ năng dreaming và các script dùng chung). Kho bên trong là bản gốc và được đồng bộ ra ngoài bằng sync_dreaming.py và sync_one_memory.py. Chỉ cài một trong ba](docs/images/nested.svg)
 
-**Kho này là bản gốc.** Quy trình dreaming và các script ở đây được sửa tại đây. Để chép sang one-memory, chạy `python tools/sync_dreaming.py --from <đường dẫn của kho này>` trong bản checkout của one-memory (không sửa trực tiếp bản đã kèm trong one-memory).
+**Kho này là bản gốc.** Quy trình dreaming và các script ở đây được sửa tại đây. Để chép sang one-memory, chạy `python tools/sync_dreaming.py --from <đường dẫn của kho này>` trong bản checkout của one-memory (không sửa trực tiếp bản đã kèm trong one-memory). Tính năng mà plugin bên ngoài muốn thêm không được đưa vào script dùng chung ở đây, mà thêm qua một tập nhỏ cố định các điểm mở rộng (`scripts/memory_extension.py`; giao ước nằm ở [docs/extension.md](docs/extension.md)).
 
 ## Cấu trúc
 
