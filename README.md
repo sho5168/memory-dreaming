@@ -3,13 +3,15 @@
 [![tests](https://github.com/sho5168/memory-dreaming/actions/workflows/ci.yml/badge.svg)](https://github.com/sho5168/memory-dreaming/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-[日本語](README.md) | [English](README.en.md)
+[日本語](README.md) | [English](README.en.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
 **one-memory で作った記憶フォルダを、夜のあいだに整えるプラグイン。** 日記の書き忘れを拾い直し、学びを記憶フォルダへ移し、重複・肥大・矛盾を点検して、目次と索引を作り直す（夜間の整理＝ドリーミング）。
 
 > [one-memory](https://github.com/sho5168/one-memory) の `dreaming` スキルだけを切り出して、単体で入れられるようにしたもの。会話中の記憶の読み書き・初回設定・フックなどは持たない。**夜間の整理だけ**に絞った部品。
 
 ## 何をするか
+
+![夜間の整理の流れ：日記の拾い直し、学びの移動、掃除、確認メモ、目次と索引の作り直し、報告の順に進む](docs/images/nightly-pass.svg)
 
 `dreaming` の手順書（`skills/dreaming/SKILL.md`）に従って、エージェントが次を行う。
 
@@ -40,6 +42,8 @@
 ## one-memory との関係（入れ子）
 
 **one-memory は、このプラグインの `dreaming` スキルとスクリプトを同梱している**（one-memory ＝ memory-dreaming ＋ それ以外）。one-memory を使う人は、このプラグインを入れなくてよい。夜間の整理だけがほしい人が、このプラグインを単体で入れる。**どちらか一方だけ入れる**（両方入れると同じ名前の `dreaming` スキルが2つ並ぶ。その場合は memory-dreaming を外す）。夜間の定期実行も、重ねて作らない。
+
+![入れ子の関係：one-memory が memory-dreaming（dreaming スキルと共有スクリプト）を含む。正本はこのリポジトリで、sync_dreaming.py で one-memory へ写す。どちらか一方だけ入れる](docs/images/nested.svg)
 
 **このリポジトリが正本**。`dreaming` の手順書と、ここにあるスクリプトは、ここで直す。one-memory へは、one-memory のチェックアウトで `python tools/sync_dreaming.py --from <このリポジトリのパス>` を実行して写す（one-memory 側で直接直さない）。
 
