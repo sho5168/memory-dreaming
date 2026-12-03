@@ -83,7 +83,7 @@ Hooks never change anything (at session end they only record the time). The tidy
 
 ## Nightly run (optional)
 
-Not required. Use it only if you want the check and plan prepared while you sleep, with approval waiting in the morning. The plugin has no clock of its own, so call it from a Claude Code scheduled task or from cron. A night when the Mac is closed is skipped and it catches up the next time the machine wakes. See [docs/scheduling.md](docs/scheduling.md).
+Not required. Use it only if you want the check and plan prepared while you sleep, with approval waiting in the morning. The plugin has no clock of its own, so call it from a Claude Code scheduled task or from cron. A night when the computer is asleep or closed is skipped and it catches up the next time the machine wakes. See [docs/scheduling.md](docs/scheduling.md).
 
 ## Relation to one-memory
 

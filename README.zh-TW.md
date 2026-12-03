@@ -83,7 +83,7 @@ Claude Code 也有內建的記憶整理功能。本外掛的差異有四點。
 
 ## 每晚執行（選用）
 
-不是必需的。只有想在睡眠時準備好檢查與計畫、早上等你核准的人才需要。外掛沒有自己的時鐘，請從 Claude Code 的排程任務或 cron 呼叫。Mac 闔上的夜晚不會執行，下次喚醒時補上。做法見 [docs/scheduling.md](docs/scheduling.md)。
+不是必需的。只有想在睡眠時準備好檢查與計畫、早上等你核准的人才需要。外掛沒有自己的時鐘，請從 Claude Code 的排程任務或 cron 呼叫。電腦闔上或休眠的夜晚不會執行，下次喚醒時補上。做法見 [docs/scheduling.md](docs/scheduling.md)。
 
 ## 與 one-memory 的關係
 

@@ -83,7 +83,7 @@ Hooks ändern nichts (am Sitzungsende halten sie nur die Zeit fest). Das Aufräu
 
 ## Nächtlicher Lauf (optional)
 
-Nicht erforderlich. Nur nutzen, wenn Prüfung und Plan über Nacht vorbereitet werden sollen und die Freigabe morgens wartet. Das Plugin hat keine eigene Uhr; rufen Sie es aus einer geplanten Aufgabe von Claude Code oder aus cron auf. Eine Nacht mit geschlossenem Mac wird übersprungen und beim nächsten Aufwachen nachgeholt. Siehe [docs/scheduling.md](docs/scheduling.md).
+Nicht erforderlich. Nur nutzen, wenn Prüfung und Plan über Nacht vorbereitet werden sollen und die Freigabe morgens wartet. Das Plugin hat keine eigene Uhr; rufen Sie es aus einer geplanten Aufgabe von Claude Code oder aus cron auf. Eine Nacht mit geschlossenem oder schlafendem Computer wird übersprungen und beim nächsten Aufwachen nachgeholt. Siehe [docs/scheduling.md](docs/scheduling.md).
 
 ## Verhältnis zu one-memory
 

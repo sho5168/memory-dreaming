@@ -83,7 +83,7 @@ Claude Code 也有内置的记忆整理功能。本插件的区别有四点。
 
 ## 每晚运行（可选）
 
-不是必需的。只有想在睡眠时准备好检查和计划、早上等你批准的人才需要。插件没有自己的时钟，请从 Claude Code 的定时任务或 cron 调用。Mac 合盖的夜晚不会运行，下次唤醒时补上。做法见 [docs/scheduling.md](docs/scheduling.md)。
+不是必需的。只有想在睡眠时准备好检查和计划、早上等你批准的人才需要。插件没有自己的时钟，请从 Claude Code 的定时任务或 cron 调用。电脑合盖或休眠的夜晚不会运行，下次唤醒时补上。做法见 [docs/scheduling.md](docs/scheduling.md)。
 
 ## 与 one-memory 的关系
 
