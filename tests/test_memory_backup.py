@@ -1,4 +1,5 @@
 import io
+import os
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 
@@ -35,6 +36,58 @@ class Backup(HomeCase):
         p = self.write('MEMORY.md', 'x')
         mb.backup(self.memory, 'demo')
         self.assertEqual(p.read_text(), 'x')
+
+    def test_bad_project_names_rejected(self):
+        self.write('MEMORY.md', 'x')
+        for bad in ('/abs/path', '..', '.', '../x', 'a/b', 'a\\b', 'c:x', '', ' ', None):
+            with self.subTest(project=bad), self.assertRaises(mb.ProjectNameError):
+                mb.backup(self.memory, bad)
+        self.assertFalse((self.config / 'memory-dreaming' / 'backups').exists())
+
+    def test_prune_only_removes_stamped_dirs(self):
+        self.write('MEMORY.md', 'x')
+        base = self.config / 'memory-dreaming' / 'backups' / 'demo'
+        (base / 'precious').mkdir(parents=True)
+        (base / 'precious' / 'f.txt').write_text('keep me')
+        for i in range(4):
+            mb.backup(self.memory, 'demo', keep=2, now=1_800_000_000 + i * 10)
+        self.assertTrue((base / 'precious' / 'f.txt').is_file())
+        self.assertEqual(len(mb.list_backups('demo')), 2)
+        with self.assertRaises(mb.ProjectNameError):
+            mb.prune('..')
+
+    def test_symlinks_are_not_followed(self):
+        if os.name == 'nt':
+            self.skipTest('シンボリックリンクは権限が要る')
+        self.write('MEMORY.md', 'x')
+        outside = self.home / 'outside'
+        outside.mkdir()
+        (outside / 'big.md').write_text('outside')
+        os.symlink(str(outside), str(self.memory / 'dirlink'))
+        os.symlink(str(self.home / 'nowhere'), str(self.memory / 'broken'))
+        os.symlink('.', str(self.memory / 'loop'))
+        dest = mb.backup(self.memory, 'demo')
+        self.assertTrue((dest / 'memory' / 'dirlink').is_symlink())
+        self.assertTrue((dest / 'memory' / 'broken').is_symlink())
+
+    def test_cli_rejects_bad_project(self):
+        self.write('MEMORY.md', 'x')
+        err = io.StringIO()
+        with redirect_stdout(io.StringIO()), redirect_stderr(err):
+            self.assertEqual(mb.main(['--memory-dir', str(self.memory), '--project', '../evil']), 2)
+        self.assertIn('不正', err.getvalue())
+        self.assertFalse((self.config / 'memory-dreaming' / 'backups').exists())
+
+    def test_cli_relative_memory_dir_uses_resolved_parent(self):
+        self.write('MEMORY.md', 'x')
+        old = os.getcwd()
+        os.chdir(str(self.memory))
+        try:
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(mb.main(['--memory-dir', '.']), 0)
+        finally:
+            os.chdir(old)
+        self.assertEqual(len(mb.list_backups('demo')), 1)
 
     def test_cli(self):
         self.write('MEMORY.md', 'x')

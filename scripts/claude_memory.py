@@ -172,7 +172,7 @@ def recently_modified(paths, minutes=RECENT_MINUTES, now=None):
     out = []
     for p in paths:
         try:
-            if now - Path(p).stat().st_mtime < minutes * 60:
+            if 0 <= now - Path(p).stat().st_mtime < minutes * 60:  # 未来の時刻は新しいとみなさない
                 out.append(str(p))
         except OSError:
             pass
