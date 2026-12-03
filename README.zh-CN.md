@@ -5,7 +5,7 @@
 
 [日本語](README.md) | [English](README.en.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
-**安全地整理 Claude Code 自带记忆的插件。** 用数字检查索引过长、链接失效、重复、矛盾和过时的条目，先做备份，只应用你批准的修改。
+**安全地整理 Claude Code 自带记忆的插件。** 用数字检查索引过长、链接失效、重复、矛盾和过时的条目，先做备份，只应用你批准的修改。 安装后会自动检查，只在需要时才出声提醒。
 
 > 面向没有记忆文件夹（如 one-memory）的用户。只处理 Claude Code 自己写入的内置记忆（`~/.claude/projects/<project>/memory/`）。此版本仅支持 Claude Code（Gemini、Codex 和云端应用将在以后的版本中支持）。
 
@@ -13,17 +13,34 @@
 
 ## 功能
 
-![流程：Claude Code 记忆、检查、计划、批准、应用。应用前先备份，旧笔记移入 archive](docs/images/flow.svg)
+![流程：会话开始时（自动）进行检查；仅在需要时询问一次；回答是则依次计划、批准、应用。应用前先备份，旧笔记移入 archive](docs/images/flow.svg)
 
-Claude Code 启动时只会读取 `MEMORY.md` 的前200行或25KB。记忆越积越多，过时内容和重复会把索引挤出上限，重要的记忆就会丢失。`dream` 技能按以下顺序整理。
+Claude Code 启动时只读取 `MEMORY.md` 的前200行或25KB。记忆越积越多，过时的笔记和重复内容会把索引挤出上限，重要的记忆就会丢失。这个插件装好后会自动工作。
 
-- **检查**：由 Python 统计索引长度、失效链接、孤立文件、重复、矛盾候选和过时条目（只读）
-- **计划**：AI 起草重复项的合并、精简索引、把细节移入主题文件、淘汰旧笔记。矛盾不会擅自修正，而是向你提问
-- **批准**：展示 unified diff。你说“好”之前不会写入任何内容
-- **应用**：先备份再写入。文件不会被删除，而是移入 `archive/`
-- **夜间定时运行**：在你睡觉时完成检查和计划，早上等待你的批准
+1. **检查（自动）**：每次会话开始时，插件检查记忆。只读，同一项目最多每20小时一次（索引超出上限时每次都检查）。由 Python 统计索引长度、失效链接、孤立文件、重复、矛盾候选和过时条目
+2. **询问（仅在需要时）**：只有需要整理时，Claude 才会在你的请求告一段落时问一次“要整理吗？”。不需要就什么也不说
+3. **计划，然后批准**：回答“是”后，AI 起草重复合并、索引缩短、把细节移入主题文件、旧笔记退役的方案，并展示 unified diff。矛盾绝不擅自修改，而是向你提问。你批准之前不会写入任何内容
+4. **应用**：先备份再写入。文件绝不删除，而是移入 `archive/`
 
-Claude Code 本身也有内置的整理功能。本插件的不同之处有四点：定时运行、安全措施（备份、差异、绝不删除）、带数字的检查报告、默认需要批准。
+你也可以主动说“整理记忆”或“检查记忆”，执行的是同样的步骤。
+
+### 与 Claude Code 内置整理功能的区别
+
+Claude Code 也有内置的记忆整理功能。本插件的区别有四点。
+
+- 自动检查，只在需要时才出声提醒
+- 安全措施：备份、差异、绝不删除
+- 带数字的检查报告
+- 默认需要批准（只有你主动选择时才会不经批准运行）
+
+## 安装（Claude Code）
+
+```
+/plugin marketplace add sho5168/memory-dreaming
+/plugin install memory-dreaming@memory-dreaming
+```
+
+安装后无需任何其他操作，从下一次会话起自动开始工作。只想手动运行检查时，用 `python scripts/memory_check.py`。需要 Python 3.9 或更高版本（仅用标准库，无需额外安装）。
 
 ## 安全承诺
 
@@ -46,28 +63,27 @@ Claude Code 本身也有内置的整理功能。本插件的不同之处有四�
 | 过大的文件 | 太长、每次读取都占用上下文的文件 |
 | 过时日期 | 只含有旧日期的文件 |
 
-## 安装（Claude Code）
+## 设置
 
-```
-/plugin marketplace add sho5168/memory-dreaming
-/plugin install memory-dreaming@memory-dreaming
-```
+设置写在 `~/.claude/memory-dreaming/settings.json`（如果使用 `CLAUDE_CONFIG_DIR`，则在其下）。什么都不写也能运行。
 
-安装后，说一句“整理一下记忆”，就会从检查开始。只想检查时，运行 `python scripts/memory_check.py`。需要 Python 3.9 或更高版本（仅用标准库，无需额外安装）。
-
-## 自动运行
-
-安装后，钩子会自动工作。会话开始时，插件以只读方式检查记忆（同一项目每20小时最多一次），仅在需要整理时才给 Claude 一条简短提示。Claude 会在你的请求告一段落时，问一句是否要整理。会话结束时只记录时间。钩子不会改动任何内容，实际整理仍由 `dream` 技能完成（有备份、需你批准）。当目录超过上限、内容正在被丢弃时，不等20小时的间隔就会提醒。
-
-要关闭，请在 `~/.claude/memory-dreaming/settings.json`（若使用 `CLAUDE_CONFIG_DIR` 则在其下）写入以下内容。夜间定时运行现在是可选的。
+要关闭自动检查和提醒，请写入以下内容。
 
 ```
 {"hooks": false}
 ```
 
-## 每晚运行
+如果希望不经询问就整理，可以选择自动模式。当前任务结束后，只应用安全的修改。绝不自行解决矛盾。仍会先做备份。
 
-插件本身没有时钟。可由 Claude Code 的定时任务或 cron 调用。Mac 合上的夜晚不会运行，下次唤醒时补上。设置方法见 [docs/scheduling.md](docs/scheduling.md)。
+```
+{"mode": "auto"}
+```
+
+钩子不会修改任何内容（会话结束时只记录时间）。整理本身由带备份和批准流程的 `dream` 技能完成。
+
+## 每晚运行（可选）
+
+不是必需的。只有想在睡眠时准备好检查和计划、早上等你批准的人才需要。插件没有自己的时钟，请从 Claude Code 的定时任务或 cron 调用。Mac 合盖的夜晚不会运行，下次唤醒时补上。做法见 [docs/scheduling.md](docs/scheduling.md)。
 
 ## 与 one-memory 的关系
 

@@ -5,7 +5,7 @@
 
 [日本語](README.md) | [English](README.en.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
-**Un plugin qui range en toute sécurité la mémoire propre de Claude Code.** Il contrôle chiffres à l'appui un index trop long, des liens cassés, des doublons, des contradictions et des éléments périmés, fait une sauvegarde, puis n'applique que les changements que vous approuvez.
+**Un plugin qui range en toute sécurité la mémoire propre de Claude Code.** Il contrôle chiffres à l'appui un index trop long, des liens cassés, des doublons, des contradictions et des éléments périmés, fait une sauvegarde, puis n'applique que les changements que vous approuvez. Une fois installé, il contrôle automatiquement et ne vous sollicite qu’en cas de besoin.
 
 > Pour ceux qui n'ont pas de dossier de mémoire (comme one-memory). Il ne couvre que la mémoire intégrée que Claude Code écrit lui-même (`~/.claude/projects/<project>/memory/`). Cette version ne gère que Claude Code (Gemini, Codex et les applications cloud viendront dans des versions ultérieures).
 
@@ -13,17 +13,34 @@
 
 ## Ce que ça fait
 
-![Flux : mémoire de Claude Code, contrôle, plan, approbation, application. Une sauvegarde est faite avant d'appliquer et les vieilles notes vont dans archive](docs/images/flow.svg)
+![Flux : au début de la session (automatique) un contrôle est lancé ; seulement si nécessaire, Claude demande une fois ; si vous dites oui, plan, approbation, application. Une sauvegarde est faite avant l’application et les anciennes notes vont dans archive](docs/images/flow.svg)
 
-Au démarrage, Claude Code ne lit que les 200 premières lignes ou 25KB de `MEMORY.md`. Quand la mémoire grossit, les notes périmées et les doublons repoussent l'index au-delà de cette limite et de bons souvenirs sont perdus. La skill `dream` range dans cet ordre.
+Au démarrage, Claude Code ne lit que les 200 premières lignes ou 25KB de `MEMORY.md`. Quand la mémoire grossit, les vieilles notes et les doublons repoussent l’index au-delà de cette limite et de bons souvenirs sont perdus. Une fois installé, ce plugin travaille tout seul.
 
-- **Contrôler** : Python compte la longueur de l'index, les liens cassés, les fichiers orphelins, les doublons, les contradictions possibles et les éléments anciens (lecture seule)
-- **Planifier** : l'IA propose de fusionner les doublons, raccourcir l'index, déplacer les détails dans des fichiers de sujet et retirer les vieilles notes. Les contradictions ne sont jamais corrigées seules : elle vous pose la question
-- **Approuver** : elle montre un unified diff. Rien n'est écrit tant que vous n'avez pas dit oui
-- **Appliquer** : sauvegarde d'abord, puis écrit. Les fichiers ne sont jamais supprimés ; ils vont dans `archive/`
-- **Exécution nocturne** : pendant que vous dormez, elle fait le contrôle et le plan, puis attend votre approbation le matin
+1. **Contrôle (automatique)** : au début de chaque session, le plugin contrôle la mémoire. Il est en lecture seule et ne s’exécute qu’une fois par 20 heures au plus pour chaque projet (à chaque fois si l’index dépasse la limite). Python compte la longueur de l’index, les liens cassés, les fichiers orphelins, les doublons, les contradictions possibles et les éléments anciens
+2. **Sollicitation (seulement si nécessaire)** : seulement quand un rangement est utile, Claude demande une fois, à une pause naturelle de votre demande, si vous voulez qu’il range. Si ce n’est pas utile, il ne dit rien
+3. **Plan, puis approbation** : si vous dites oui, l’IA propose de fusionner les doublons, de raccourcir l’index, de déplacer les détails dans des fichiers thématiques et de retirer des notes, et montre un diff unifié. Les contradictions ne sont jamais corrigées d’elle-même ; elle vous pose la question. Rien n’est écrit tant que vous n’avez pas approuvé
+4. **Application** : une sauvegarde d’abord, puis l’écriture. Les fichiers ne sont jamais supprimés ; ils vont dans `archive/`
 
-Claude Code propose aussi une consolidation intégrée de la mémoire. Ce plugin s'en distingue sur quatre points : exécution planifiée, sécurité (sauvegarde, diffs, jamais de suppression), rapport de contrôle chiffré et approbation par défaut.
+Vous pouvez aussi le demander vous-même, avec « range ma mémoire » ou « contrôle ma mémoire », et les mêmes étapes s’exécutent.
+
+### Différences avec la consolidation intégrée de Claude Code
+
+Claude Code a aussi une façon intégrée de consolider la mémoire. Ce plugin s’en distingue sur quatre points.
+
+- Il contrôle automatiquement et ne vous sollicite qu’en cas de besoin
+- Sécurité : sauvegarde, diffs et jamais de suppression
+- Un rapport de contrôle chiffré
+- Approbation par défaut (il n’agit sans approbation que si vous le choisissez)
+
+## Installation (Claude Code)
+
+```
+/plugin marketplace add sho5168/memory-dreaming
+/plugin install memory-dreaming@memory-dreaming
+```
+
+Après l’installation, rien d’autre n’est nécessaire. Il commence à travailler dès la prochaine session. Pour lancer seulement le contrôle à la main, utilisez `python scripts/memory_check.py`. Python 3.9 ou plus récent (bibliothèque standard uniquement ; rien d’autre à installer).
 
 ## Engagements de sécurité
 
@@ -46,28 +63,27 @@ Claude Code propose aussi une consolidation intégrée de la mémoire. Ce plugin
 | Fichiers trop gros | Fichiers si longs qu'ils consomment du contexte à chaque lecture |
 | Dates anciennes | Fichiers qui ne contiennent que de vieilles dates |
 
-## Installation (Claude Code)
+## Réglages
 
-```
-/plugin marketplace add sho5168/memory-dreaming
-/plugin install memory-dreaming@memory-dreaming
-```
+Les réglages vont dans `~/.claude/memory-dreaming/settings.json` (sous `CLAUDE_CONFIG_DIR` si vous l’utilisez). Cela fonctionne sans rien écrire.
 
-Une fois installé, dites « range ma mémoire » et il commence par un contrôle. Pour le contrôle seul, lancez `python scripts/memory_check.py`. Python 3.9 ou supérieur (bibliothèque standard uniquement ; rien d'autre à installer).
-
-## Fonctionnement automatique
-
-Une fois installé, les hooks agissent seuls. Au début de la session, le plugin vérifie la mémoire en lecture seule (au plus une fois toutes les 20 heures par projet) et ne transmet à Claude une courte note que si un rangement est nécessaire. Claude vous demande alors une fois, à un moment naturel de votre demande, si vous souhaitez ranger. À la fin de la session, il enregistre seulement l'heure. Les hooks ne modifient jamais rien : le rangement réel reste fait par le skill `dream`, avec sauvegarde et votre accord. Si l'index dépasse sa limite et que du contenu est perdu, il prévient sans attendre l'intervalle de 20 heures.
-
-Pour le désactiver, écrivez ceci dans `~/.claude/memory-dreaming/settings.json` (sous `CLAUDE_CONFIG_DIR` si vous l'utilisez). L'exécution nocturne est désormais facultative.
+Pour désactiver le contrôle automatique et la sollicitation, écrivez ceci.
 
 ```
 {"hooks": false}
 ```
 
-## L'exécuter chaque nuit
+Si vous voulez qu’il range sans demander, choisissez le mode automatique. Une fois la tâche en cours terminée, il n’applique que des changements sûrs. Il ne résout jamais seul les contradictions. La sauvegarde est toujours faite.
 
-Le plugin n'a pas d'horloge propre. Appelez-le depuis une tâche planifiée de Claude Code ou depuis cron. Une nuit où le Mac est fermé est sautée et il rattrape son retard au réveil suivant. Voir [docs/scheduling.md](docs/scheduling.md).
+```
+{"mode": "auto"}
+```
+
+Les hooks ne modifient rien (à la fin de session, ils notent seulement l’heure). Le rangement lui-même est fait par la skill `dream`, avec sauvegarde et votre approbation.
+
+## Exécution chaque nuit (facultatif)
+
+Ce n’est pas obligatoire. À utiliser seulement si vous voulez que le contrôle et le plan soient prêts pendant votre sommeil, avec l’approbation qui attend le matin. Le plugin n’a pas d’horloge propre : appelez-le depuis une tâche planifiée de Claude Code ou depuis cron. Une nuit où le Mac est fermé est sautée et il rattrape au prochain réveil. Voir [docs/scheduling.md](docs/scheduling.md).
 
 ## Lien avec one-memory
 

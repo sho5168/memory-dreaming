@@ -5,7 +5,7 @@
 
 [日本語](README.md) | [English](README.en.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
-**Plugin dọn dẹp bộ nhớ riêng của Claude Code một cách an toàn.** Kiểm tra bằng con số: chỉ mục quá dài, liên kết hỏng, trùng lặp, mâu thuẫn và mục cũ; tạo bản sao lưu rồi chỉ áp dụng những thay đổi bạn đã duyệt.
+**Plugin dọn dẹp bộ nhớ riêng của Claude Code một cách an toàn.** Kiểm tra bằng con số: chỉ mục quá dài, liên kết hỏng, trùng lặp, mâu thuẫn và mục cũ; tạo bản sao lưu rồi chỉ áp dụng những thay đổi bạn đã duyệt. Cài xong là tự động kiểm tra, chỉ lên tiếng khi cần.
 
 > Dành cho người không có thư mục bộ nhớ (như one-memory). Chỉ xử lý bộ nhớ tích hợp mà Claude Code tự ghi (`~/.claude/projects/<project>/memory/`). Phiên bản này chỉ hỗ trợ Claude Code (Gemini, Codex và ứng dụng đám mây sẽ có ở các phiên bản sau).
 
@@ -13,17 +13,34 @@
 
 ## Chức năng
 
-![Luồng: bộ nhớ Claude Code, kiểm tra, kế hoạch, duyệt, áp dụng. Sao lưu trước khi áp dụng và ghi chú cũ được chuyển vào archive](docs/images/flow.svg)
+![Luồng: khi phiên bắt đầu (tự động) chạy kiểm tra; chỉ khi cần Claude hỏi một lần; nếu bạn đồng ý thì lập kế hoạch, phê duyệt, áp dụng. Trước khi áp dụng có sao lưu và ghi chú cũ được chuyển vào archive](docs/images/flow.svg)
 
-Khi khởi động, Claude Code chỉ đọc 200 dòng đầu hoặc 25KB đầu của `MEMORY.md`. Khi bộ nhớ lớn dần, ghi chú cũ và nội dung trùng lặp đẩy chỉ mục vượt giới hạn và những ký ức quan trọng bị mất. Skill `dream` dọn dẹp theo thứ tự sau.
+Khi khởi động, Claude Code chỉ đọc 200 dòng đầu hoặc 25KB đầu của `MEMORY.md`. Khi bộ nhớ lớn dần, ghi chú cũ và nội dung trùng lặp đẩy chỉ mục vượt giới hạn đó và những ký ức quan trọng bị rơi mất. Cài xong, plugin này tự làm việc.
 
-- **Kiểm tra**: Python đếm độ dài chỉ mục, liên kết hỏng, tệp mồ côi, trùng lặp, ứng viên mâu thuẫn và mục cũ (chỉ đọc)
-- **Lập kế hoạch**: AI soạn đề xuất gộp trùng lặp, rút gọn chỉ mục, chuyển chi tiết vào tệp chủ đề và cho các ghi chú cũ nghỉ hưu. Mâu thuẫn không tự sửa mà sẽ hỏi bạn
-- **Duyệt**: hiển thị unified diff. Chưa ghi gì cho đến khi bạn đồng ý
-- **Áp dụng**: sao lưu trước rồi mới ghi. Tệp không bao giờ bị xóa mà được chuyển vào `archive/`
-- **Chạy hằng đêm**: khi bạn ngủ, nó làm phần kiểm tra và kế hoạch, sáng ra chờ bạn duyệt
+1. **Kiểm tra (tự động)**: mỗi khi phiên bắt đầu, plugin kiểm tra bộ nhớ. Chỉ đọc, mỗi dự án tối đa 20 giờ một lần (mỗi lần nếu chỉ mục vượt giới hạn). Python đếm độ dài chỉ mục, liên kết hỏng, tệp mồ côi, trùng lặp, ứng viên mâu thuẫn và mục cũ
+2. **Lên tiếng (chỉ khi cần)**: chỉ khi cần dọn, Claude hỏi một lần, vào lúc yêu cầu của bạn tạm dừng tự nhiên, xem có muốn dọn không. Nếu không cần thì không nói gì
+3. **Kế hoạch, rồi phê duyệt**: nếu bạn đồng ý, AI soạn phương án gộp trùng lặp, rút ngắn chỉ mục, chuyển chi tiết sang tệp chủ đề và cho các ghi chú cũ nghỉ hưu, đồng thời hiển thị unified diff. Mâu thuẫn không bao giờ tự sửa mà sẽ hỏi bạn. Chưa phê duyệt thì chưa ghi gì
+4. **Áp dụng**: sao lưu trước rồi mới ghi. Tệp không bao giờ bị xóa mà được chuyển vào `archive/`
 
-Claude Code cũng có cách gộp bộ nhớ tích hợp sẵn. Plugin này khác ở bốn điểm: chạy theo lịch, an toàn (sao lưu, diff, không bao giờ xóa), báo cáo kiểm tra có số liệu và mặc định phải được duyệt.
+Bạn cũng có thể tự yêu cầu, bằng "dọn bộ nhớ" hoặc "kiểm tra bộ nhớ", các bước chạy giống hệt.
+
+### Khác biệt so với tính năng hợp nhất tích hợp của Claude Code
+
+Claude Code cũng có cách hợp nhất bộ nhớ tích hợp sẵn. Plugin này khác ở bốn điểm.
+
+- Tự động kiểm tra, chỉ lên tiếng khi cần
+- An toàn: sao lưu, diff và không bao giờ xóa
+- Báo cáo kiểm tra có con số
+- Mặc định phải phê duyệt (chỉ chạy không cần phê duyệt khi bạn tự chọn)
+
+## Cài đặt (Claude Code)
+
+```
+/plugin marketplace add sho5168/memory-dreaming
+/plugin install memory-dreaming@memory-dreaming
+```
+
+Cài xong không cần làm gì thêm. Từ phiên kế tiếp nó bắt đầu làm việc. Muốn chỉ chạy kiểm tra thủ công, dùng `python scripts/memory_check.py`. Python 3.9 trở lên (chỉ thư viện chuẩn; không cần cài thêm).
 
 ## Cam kết an toàn
 
@@ -46,28 +63,27 @@ Claude Code cũng có cách gộp bộ nhớ tích hợp sẵn. Plugin này khá
 | Tệp quá lớn | Tệp dài đến mức chiếm ngữ cảnh mỗi lần đọc |
 | Ngày cũ | Tệp chỉ chứa các ngày đã cũ |
 
-## Cài đặt (Claude Code)
+## Cài đặt
 
-```
-/plugin marketplace add sho5168/memory-dreaming
-/plugin install memory-dreaming@memory-dreaming
-```
+Cài đặt được ghi trong `~/.claude/memory-dreaming/settings.json` (dưới `CLAUDE_CONFIG_DIR` nếu bạn dùng). Không ghi gì cũng chạy được.
 
-Sau khi cài, hãy nói "dọn dẹp bộ nhớ" và nó sẽ bắt đầu bằng kiểm tra. Chỉ muốn kiểm tra thì chạy `python scripts/memory_check.py`. Cần Python 3.9 trở lên (chỉ dùng thư viện chuẩn, không cần cài thêm).
-
-## Tự động chạy
-
-Sau khi cài, các hook tự làm việc. Khi bắt đầu phiên, plugin kiểm tra bộ nhớ ở chế độ chỉ đọc (mỗi dự án tối đa một lần trong 20 giờ) và chỉ gửi cho Claude một ghi chú ngắn khi cần dọn. Claude sẽ hỏi một lần, vào lúc tạm dừng tự nhiên trong yêu cầu của bạn, xem có muốn dọn không. Khi kết thúc phiên, nó chỉ ghi lại thời gian. Hook không thay đổi gì: việc dọn thật vẫn do skill `dream` làm, có bản sao lưu và sự đồng ý của bạn. Khi mục lục vượt giới hạn và nội dung đang bị bỏ rơi, nó báo ngay mà không chờ khoảng 20 giờ.
-
-Để tắt, hãy ghi nội dung sau vào `~/.claude/memory-dreaming/settings.json` (nằm dưới `CLAUDE_CONFIG_DIR` nếu bạn dùng). Chạy hằng đêm giờ là tùy chọn.
+Để tắt kiểm tra tự động và lời nhắc, hãy ghi như sau.
 
 ```
 {"hooks": false}
 ```
 
-## Chạy mỗi đêm
+Nếu muốn nó dọn mà không hỏi, hãy chọn chế độ tự động. Sau khi xong việc hiện tại, nó chỉ áp dụng các thay đổi an toàn. Nó không bao giờ tự giải quyết mâu thuẫn. Vẫn luôn sao lưu.
 
-Plugin không có đồng hồ riêng. Hãy gọi nó từ tác vụ định kỳ của Claude Code hoặc từ cron. Đêm nào Mac đóng nắp thì bỏ qua và bắt kịp ở lần máy thức dậy tiếp theo. Xem [docs/scheduling.md](docs/scheduling.md).
+```
+{"mode": "auto"}
+```
+
+Hook không thay đổi gì (khi kết thúc phiên chỉ ghi lại thời điểm). Việc dọn dẹp do skill `dream` thực hiện, có sao lưu và có sự phê duyệt của bạn.
+
+## Chạy mỗi đêm (tùy chọn)
+
+Không bắt buộc. Chỉ dùng nếu bạn muốn kiểm tra và kế hoạch được chuẩn bị khi ngủ, sáng ra chờ bạn phê duyệt. Plugin không có đồng hồ riêng, hãy gọi từ tác vụ định kỳ của Claude Code hoặc cron. Đêm Mac đóng nắp sẽ bị bỏ qua và bù lại khi máy thức dậy lần sau. Xem [docs/scheduling.md](docs/scheduling.md).
 
 ## Quan hệ với one-memory
 
