@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="490" viewBox="0 0 960 490" role="img" aria-labelledby="t d" font-family="-apple-system, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', Meiryo, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="505" viewBox="0 0 960 505" role="img" aria-labelledby="t d" font-family="-apple-system, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', Meiryo, Helvetica, Arial, sans-serif">
 <title id="t">Nightly pass (dreaming)</title>
 <desc id="d">Six steps in order: 1 backfill missed diary entries from conversation logs, 2 move learnings into the memory folder, 3 clean up (duplicates, split, contradictions, ledger fold, structure check, monthly rollover, sync-conflict merge), 4 write review notes, 5 rebuild index, boot.md and .agent/build/, 6 report.</desc>
 <style>
@@ -8,7 +8,7 @@ text{fill:var(--fg)} .m{fill:var(--muted)} .b{font-weight:700} .ac{fill:var(--ac
 .ln{stroke:var(--line);stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <defs><marker id="ar" viewBox="0 0 14 14" refX="11" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 2 L12 7 L2 12" fill="none" stroke="var(--line)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
-<rect x="0" y="0" width="960" height="490" rx="16" fill="var(--bg)"/>
+<rect x="0" y="0" width="960" height="505" rx="16" fill="var(--bg)"/>
 <text x="480" y="44" font-size="24" text-anchor="middle" class="b">夜間の整理（ドリーミング） / Nightly pass</text>
 <text x="480" y="68" font-size="14" text-anchor="middle" class="m">毎晩1回、会話のない時間に。ファイルは消さず、既存の文も落とさない / never deletes files or lines</text>
 <rect x="40" y="100" width="270" height="170" rx="14" fill="var(--sp)" stroke="var(--line)" stroke-width="2.2"/>
@@ -58,5 +58,5 @@ text{fill:var(--fg)} .m{fill:var(--muted)} .b{font-weight:700} .ac{fill:var(--ac
 <path d="M785 272 L785 288" class="ln" marker-end="url(#ar)"/>
 <path d="M648 375 L615 375" class="ln" marker-end="url(#ar)"/>
 <path d="M343 375 L310 375" class="ln" marker-end="url(#ar)"/>
-<text x="480" y="470" font-size="13" text-anchor="middle" class="m">手順書 skills/dreaming/SKILL.md / procedure: skills/dreaming/SKILL.md</text>
+<text x="480" y="488" font-size="13" text-anchor="middle" class="m">手順書 skills/dreaming/SKILL.md / procedure: skills/dreaming/SKILL.md</text>
 </svg>
