@@ -13,7 +13,7 @@
 
 ## Qué hace
 
-![Flujo: memoria de Claude Code, revisión de salud, plan, aprobación, aplicación. Antes de aplicar se hace una copia y las notas viejas pasan a archive](docs/images/flow.svg)
+![Flujo: memoria de Claude Code, revisión, plan, aprobación, aplicación. Antes de aplicar se hace una copia y las notas viejas pasan a archive](docs/images/flow.svg)
 
 Al arrancar, Claude Code solo lee las primeras 200 líneas o 25KB de `MEMORY.md`. Cuando la memoria crece, las notas viejas y los duplicados empujan el índice más allá de ese límite y se pierden recuerdos importantes. La skill `dream` lo ordena en este orden.
 
@@ -23,7 +23,7 @@ Al arrancar, Claude Code solo lee las primeras 200 líneas o 25KB de `MEMORY.md`
 - **Aplicar**: primero hace una copia y luego escribe. Los archivos nunca se borran; pasan a `archive/`
 - **Ejecución nocturna**: mientras duermes hace la revisión y el plan, y por la mañana espera tu aprobación
 
-Claude Code también tiene una forma integrada de consolidar la memoria. Este plugin se diferencia en cuatro cosas: ejecución programada, seguridad (copia, diffs, nunca borrar), un informe de salud con cifras y aprobación por defecto.
+Claude Code también tiene una forma integrada de consolidar la memoria. Este plugin se diferencia en cuatro cosas: ejecución programada, seguridad (copia, diffs, nunca borrar), un informe de revisión con cifras y aprobación por defecto.
 
 ## Promesas de seguridad
 
@@ -53,7 +53,17 @@ Claude Code también tiene una forma integrada de consolidar la memoria. Este pl
 /plugin install memory-dreaming@memory-dreaming
 ```
 
-Tras instalarlo, di "ordena mi memoria" y empieza con una revisión de salud. Solo para la revisión, ejecuta `python scripts/memory_health.py`. Python 3.9 o superior (solo biblioteca estándar; no hay nada más que instalar).
+Tras instalarlo, di "ordena mi memoria" y empieza con una revisión. Solo para la revisión, ejecuta `python scripts/memory_check.py`. Python 3.9 o superior (solo biblioteca estándar; no hay nada más que instalar).
+
+## Funciona de forma automática
+
+Una vez instalado, los hooks actúan solos. Al iniciar la sesión, el plugin revisa la memoria en modo de solo lectura (como máximo una vez cada 20 horas por proyecto) y solo avisa a Claude cuando hace falta ordenar. Claude te pregunta una vez, en una pausa natural de tu petición, si quieres ordenarla. Al terminar la sesión solo registra la hora. Los hooks nunca cambian nada: el orden real lo hace el skill `dream`, con copia de seguridad y tu aprobación. Si el índice supera su límite y se está perdiendo contenido, avisa sin esperar el intervalo de 20 horas.
+
+Para desactivarlo, escribe lo siguiente en `~/.claude/memory-dreaming/settings.json` (bajo `CLAUDE_CONFIG_DIR` si lo usas). La ejecución nocturna ahora es opcional.
+
+```
+{"hooks": false}
+```
 
 ## Ejecutarlo cada noche
 
@@ -68,6 +78,7 @@ Si quieres una carpeta de memoria completa (diario, registro de decisiones, perf
 | Ruta | Contenido |
 |---|---|
 | `skills/dream/SKILL.md` | El procedimiento (revisar, planificar, aprobar, aplicar) |
+| `hooks/hooks.json` | Hooks de inicio y fin de sesión (revisión y aviso automáticos) |
 | `scripts/` | Las herramientas (solo biblioteca estándar): localizar la memoria, revisión, copia, aplicación |
 | `docs/scheduling.md` | Configurar la ejecución nocturna |
 

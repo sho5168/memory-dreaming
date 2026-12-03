@@ -13,7 +13,7 @@
 
 ## Ce que ça fait
 
-![Flux : mémoire de Claude Code, contrôle de santé, plan, approbation, application. Une sauvegarde est faite avant d'appliquer et les vieilles notes vont dans archive](docs/images/flow.svg)
+![Flux : mémoire de Claude Code, contrôle, plan, approbation, application. Une sauvegarde est faite avant d'appliquer et les vieilles notes vont dans archive](docs/images/flow.svg)
 
 Au démarrage, Claude Code ne lit que les 200 premières lignes ou 25KB de `MEMORY.md`. Quand la mémoire grossit, les notes périmées et les doublons repoussent l'index au-delà de cette limite et de bons souvenirs sont perdus. La skill `dream` range dans cet ordre.
 
@@ -23,7 +23,7 @@ Au démarrage, Claude Code ne lit que les 200 premières lignes ou 25KB de `MEMO
 - **Appliquer** : sauvegarde d'abord, puis écrit. Les fichiers ne sont jamais supprimés ; ils vont dans `archive/`
 - **Exécution nocturne** : pendant que vous dormez, elle fait le contrôle et le plan, puis attend votre approbation le matin
 
-Claude Code propose aussi une consolidation intégrée de la mémoire. Ce plugin s'en distingue sur quatre points : exécution planifiée, sécurité (sauvegarde, diffs, jamais de suppression), rapport de santé chiffré et approbation par défaut.
+Claude Code propose aussi une consolidation intégrée de la mémoire. Ce plugin s'en distingue sur quatre points : exécution planifiée, sécurité (sauvegarde, diffs, jamais de suppression), rapport de contrôle chiffré et approbation par défaut.
 
 ## Engagements de sécurité
 
@@ -53,7 +53,17 @@ Claude Code propose aussi une consolidation intégrée de la mémoire. Ce plugin
 /plugin install memory-dreaming@memory-dreaming
 ```
 
-Une fois installé, dites « range ma mémoire » et il commence par un contrôle de santé. Pour le contrôle seul, lancez `python scripts/memory_health.py`. Python 3.9 ou supérieur (bibliothèque standard uniquement ; rien d'autre à installer).
+Une fois installé, dites « range ma mémoire » et il commence par un contrôle. Pour le contrôle seul, lancez `python scripts/memory_check.py`. Python 3.9 ou supérieur (bibliothèque standard uniquement ; rien d'autre à installer).
+
+## Fonctionnement automatique
+
+Une fois installé, les hooks agissent seuls. Au début de la session, le plugin vérifie la mémoire en lecture seule (au plus une fois toutes les 20 heures par projet) et ne transmet à Claude une courte note que si un rangement est nécessaire. Claude vous demande alors une fois, à un moment naturel de votre demande, si vous souhaitez ranger. À la fin de la session, il enregistre seulement l'heure. Les hooks ne modifient jamais rien : le rangement réel reste fait par le skill `dream`, avec sauvegarde et votre accord. Si l'index dépasse sa limite et que du contenu est perdu, il prévient sans attendre l'intervalle de 20 heures.
+
+Pour le désactiver, écrivez ceci dans `~/.claude/memory-dreaming/settings.json` (sous `CLAUDE_CONFIG_DIR` si vous l'utilisez). L'exécution nocturne est désormais facultative.
+
+```
+{"hooks": false}
+```
 
 ## L'exécuter chaque nuit
 
@@ -68,6 +78,7 @@ Si vous voulez un dossier de mémoire complet (journal, registre des décisions,
 | Chemin | Contenu |
 |---|---|
 | `skills/dream/SKILL.md` | La procédure (contrôler, planifier, approuver, appliquer) |
+| `hooks/hooks.json` | Hooks de début et de fin de session (vérification et note automatiques) |
 | `scripts/` | Les outils (bibliothèque standard uniquement) : localisation de la mémoire, contrôle, sauvegarde, application |
 | `docs/scheduling.md` | Configuration de l'exécution nocturne |
 

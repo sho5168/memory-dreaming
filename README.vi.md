@@ -13,7 +13,7 @@
 
 ## Chức năng
 
-![Luồng: bộ nhớ Claude Code, kiểm tra sức khỏe, kế hoạch, duyệt, áp dụng. Sao lưu trước khi áp dụng và ghi chú cũ được chuyển vào archive](docs/images/flow.svg)
+![Luồng: bộ nhớ Claude Code, kiểm tra, kế hoạch, duyệt, áp dụng. Sao lưu trước khi áp dụng và ghi chú cũ được chuyển vào archive](docs/images/flow.svg)
 
 Khi khởi động, Claude Code chỉ đọc 200 dòng đầu hoặc 25KB đầu của `MEMORY.md`. Khi bộ nhớ lớn dần, ghi chú cũ và nội dung trùng lặp đẩy chỉ mục vượt giới hạn và những ký ức quan trọng bị mất. Skill `dream` dọn dẹp theo thứ tự sau.
 
@@ -23,7 +23,7 @@ Khi khởi động, Claude Code chỉ đọc 200 dòng đầu hoặc 25KB đầu
 - **Áp dụng**: sao lưu trước rồi mới ghi. Tệp không bao giờ bị xóa mà được chuyển vào `archive/`
 - **Chạy hằng đêm**: khi bạn ngủ, nó làm phần kiểm tra và kế hoạch, sáng ra chờ bạn duyệt
 
-Claude Code cũng có cách gộp bộ nhớ tích hợp sẵn. Plugin này khác ở bốn điểm: chạy theo lịch, an toàn (sao lưu, diff, không bao giờ xóa), báo cáo sức khỏe có số liệu và mặc định phải được duyệt.
+Claude Code cũng có cách gộp bộ nhớ tích hợp sẵn. Plugin này khác ở bốn điểm: chạy theo lịch, an toàn (sao lưu, diff, không bao giờ xóa), báo cáo kiểm tra có số liệu và mặc định phải được duyệt.
 
 ## Cam kết an toàn
 
@@ -53,7 +53,17 @@ Claude Code cũng có cách gộp bộ nhớ tích hợp sẵn. Plugin này khá
 /plugin install memory-dreaming@memory-dreaming
 ```
 
-Sau khi cài, hãy nói "dọn dẹp bộ nhớ" và nó sẽ bắt đầu bằng kiểm tra sức khỏe. Chỉ muốn kiểm tra thì chạy `python scripts/memory_health.py`. Cần Python 3.9 trở lên (chỉ dùng thư viện chuẩn, không cần cài thêm).
+Sau khi cài, hãy nói "dọn dẹp bộ nhớ" và nó sẽ bắt đầu bằng kiểm tra. Chỉ muốn kiểm tra thì chạy `python scripts/memory_check.py`. Cần Python 3.9 trở lên (chỉ dùng thư viện chuẩn, không cần cài thêm).
+
+## Tự động chạy
+
+Sau khi cài, các hook tự làm việc. Khi bắt đầu phiên, plugin kiểm tra bộ nhớ ở chế độ chỉ đọc (mỗi dự án tối đa một lần trong 20 giờ) và chỉ gửi cho Claude một ghi chú ngắn khi cần dọn. Claude sẽ hỏi một lần, vào lúc tạm dừng tự nhiên trong yêu cầu của bạn, xem có muốn dọn không. Khi kết thúc phiên, nó chỉ ghi lại thời gian. Hook không thay đổi gì: việc dọn thật vẫn do skill `dream` làm, có bản sao lưu và sự đồng ý của bạn. Khi mục lục vượt giới hạn và nội dung đang bị bỏ rơi, nó báo ngay mà không chờ khoảng 20 giờ.
+
+Để tắt, hãy ghi nội dung sau vào `~/.claude/memory-dreaming/settings.json` (nằm dưới `CLAUDE_CONFIG_DIR` nếu bạn dùng). Chạy hằng đêm giờ là tùy chọn.
+
+```
+{"hooks": false}
+```
 
 ## Chạy mỗi đêm
 
@@ -68,6 +78,7 @@ Nếu bạn muốn một thư mục bộ nhớ đầy đủ (nhật ký, nhật 
 | Đường dẫn | Nội dung |
 |---|---|
 | `skills/dream/SKILL.md` | Quy trình (kiểm tra, lập kế hoạch, duyệt, áp dụng) |
+| `hooks/hooks.json` | Hook bắt đầu và kết thúc phiên (kiểm tra và ghi chú tự động) |
 | `scripts/` | Các công cụ (chỉ thư viện chuẩn): tìm bộ nhớ, kiểm tra, sao lưu, áp dụng |
 | `docs/scheduling.md` | Thiết lập chạy hằng đêm |
 

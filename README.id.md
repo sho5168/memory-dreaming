@@ -13,7 +13,7 @@
 
 ## Fungsinya
 
-![Alur: memori Claude Code, pemeriksaan kesehatan, rencana, persetujuan, penerapan. Cadangan dibuat sebelum menerapkan dan catatan lama dipindah ke archive](docs/images/flow.svg)
+![Alur: memori Claude Code, pemeriksaan, rencana, persetujuan, penerapan. Cadangan dibuat sebelum menerapkan dan catatan lama dipindah ke archive](docs/images/flow.svg)
 
 Saat mulai, Claude Code hanya membaca 200 baris pertama atau 25KB dari `MEMORY.md`. Saat memori membesar, catatan lama dan duplikat mendorong indeks melewati batas itu dan ingatan penting terbuang. Skill `dream` merapikannya dengan urutan berikut.
 
@@ -23,7 +23,7 @@ Saat mulai, Claude Code hanya membaca 200 baris pertama atau 25KB dari `MEMORY.m
 - **Terapkan**: membuat cadangan dulu, lalu menulis. Berkas tidak pernah dihapus; dipindah ke `archive/`
 - **Jalan tiap malam**: saat Anda tidur, ia membuat pemeriksaan dan rencana, lalu menunggu persetujuan Anda di pagi hari
 
-Claude Code juga punya cara bawaan untuk merapikan memori. Plugin ini berbeda dalam empat hal: eksekusi terjadwal, keamanan (cadangan, diff, tidak pernah menghapus), laporan kesehatan berangka, dan persetujuan sebagai default.
+Claude Code juga punya cara bawaan untuk merapikan memori. Plugin ini berbeda dalam empat hal: eksekusi terjadwal, keamanan (cadangan, diff, tidak pernah menghapus), laporan pemeriksaan berangka, dan persetujuan sebagai default.
 
 ## Janji keamanan
 
@@ -53,7 +53,17 @@ Claude Code juga punya cara bawaan untuk merapikan memori. Plugin ini berbeda da
 /plugin install memory-dreaming@memory-dreaming
 ```
 
-Setelah dipasang, katakan "rapikan memori saya" dan ia mulai dengan pemeriksaan kesehatan. Untuk pemeriksaan saja, jalankan `python scripts/memory_health.py`. Python 3.9 atau lebih baru (hanya pustaka standar; tidak ada yang perlu dipasang lagi).
+Setelah dipasang, katakan "rapikan memori saya" dan ia mulai dengan pemeriksaan. Untuk pemeriksaan saja, jalankan `python scripts/memory_check.py`. Python 3.9 atau lebih baru (hanya pustaka standar; tidak ada yang perlu dipasang lagi).
+
+## Berjalan otomatis
+
+Setelah dipasang, hook bekerja sendiri. Saat sesi dimulai, plugin memeriksa memori secara read-only (paling banyak sekali per 20 jam untuk tiap proyek) dan hanya memberi Claude catatan singkat bila perlu dirapikan. Claude lalu bertanya sekali, di jeda yang wajar dari permintaan Anda, apakah ingin dirapikan. Saat sesi berakhir, ia hanya mencatat waktu. Hook tidak pernah mengubah apa pun: perapian sebenarnya tetap dilakukan skill `dream`, dengan cadangan dan persetujuan Anda. Bila indeks melewati batas dan isi terbuang, ia memberi tahu tanpa menunggu jeda 20 jam.
+
+Untuk mematikannya, tulis berikut ini di `~/.claude/memory-dreaming/settings.json` (di bawah `CLAUDE_CONFIG_DIR` jika Anda memakainya). Eksekusi malam kini bersifat opsional.
+
+```
+{"hooks": false}
+```
 
 ## Jalankan tiap malam
 
@@ -68,6 +78,7 @@ Jika Anda ingin folder memori lengkap (buku harian, log keputusan, profil, dan l
 | Jalur | Isi |
 |---|---|
 | `skills/dream/SKILL.md` | Prosedurnya (periksa, rencana, setujui, terapkan) |
+| `hooks/hooks.json` | Hook awal dan akhir sesi (pemeriksaan dan catatan otomatis) |
 | `scripts/` | Alat-alatnya (hanya pustaka standar): menemukan memori, pemeriksaan, cadangan, penerapan |
 | `docs/scheduling.md` | Pengaturan eksekusi malam |
 

@@ -1,8 +1,8 @@
-"""Claude Code のメモリの健康診断（読み取り専用・標準ライブラリだけ）。
+"""Claude Code のメモリの点検（読み取り専用・標準ライブラリだけ）。
 
 数えるのは Python、判断は LLM。ここは事実と「候補」を出すだけで、何も書き換えない。
 
-    python scripts/memory_health.py [--project NAME | --memory-dir DIR] [--json]
+    python scripts/memory_check.py [--project NAME | --memory-dir DIR] [--json]
 """
 import argparse
 import difflib
@@ -154,7 +154,7 @@ def analyze(memory_dir, today=None, now=None, claude_md=None):
 
 def render_text(r):
     ix = r['index']
-    out = ['メモリの健康診断: %s' % r['memory_dir'],
+    out = ['メモリの点検: %s' % r['memory_dir'],
            '- 目次 MEMORY.md: %d 行 / %d バイト / %d 項目（上限 %d 行・%dKB。超えた分は起動時に読まれない）%s' % (
                ix['lines'], ix['bytes'], ix['entries'], ix['max_lines'], ix['max_bytes'] // 1024,
                ' → 超過（落ちる行 %d）' % ix['dropped_lines'] if ix['over_limit']
@@ -189,7 +189,7 @@ def render_text(r):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description='Claude Code のメモリの健康診断（読み取り専用）')
+    ap = argparse.ArgumentParser(description='Claude Code のメモリの点検（読み取り専用）')
     ap.add_argument('--project', help='プロジェクト名（projects/ の下のフォルダ名）')
     ap.add_argument('--memory-dir', help='メモリフォルダを直接指定')
     ap.add_argument('--json', action='store_true')

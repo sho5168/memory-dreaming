@@ -5,10 +5,10 @@ from contextlib import redirect_stderr, redirect_stdout
 from datetime import date
 
 from helpers import HomeCase, topic
-import memory_health as mh
+import memory_check as mh
 
 
-class Health(HomeCase):
+class Check(HomeCase):
     def report(self, **kw):
         return mh.analyze(self.memory, today=date(2026, 12, 3), **kw)
 

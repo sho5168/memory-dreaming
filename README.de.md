@@ -13,7 +13,7 @@
 
 ## Was es tut
 
-![Ablauf: Claude-Code-Speicher, Gesundheitsprüfung, Plan, Freigabe, Anwendung. Vor dem Anwenden wird gesichert, alte Notizen wandern nach archive](docs/images/flow.svg)
+![Ablauf: Claude-Code-Speicher, Prüfung, Plan, Freigabe, Anwendung. Vor dem Anwenden wird gesichert, alte Notizen wandern nach archive](docs/images/flow.svg)
 
 Beim Start liest Claude Code nur die ersten 200 Zeilen oder 25KB von `MEMORY.md`. Wächst der Speicher, verdrängen veraltete Notizen und Duplikate den Index über diese Grenze hinaus, und wichtige Erinnerungen gehen verloren. Der Skill `dream` räumt in dieser Reihenfolge auf.
 
@@ -23,7 +23,7 @@ Beim Start liest Claude Code nur die ersten 200 Zeilen oder 25KB von `MEMORY.md`
 - **Anwenden**: Erst wird gesichert, dann geschrieben. Dateien werden nie gelöscht; sie wandern nach `archive/`
 - **Nächtlicher Lauf**: Während Sie schlafen, entstehen Prüfung und Plan, und morgens wartet es auf Ihre Freigabe
 
-Claude Code hat auch eine eingebaute Funktion zum Zusammenfassen des Speichers. Dieses Plugin unterscheidet sich in vier Punkten: geplante Läufe, Sicherheit (Sicherung, Diffs, nie löschen), ein Gesundheitsbericht mit Zahlen und Freigabe als Standard.
+Claude Code hat auch eine eingebaute Funktion zum Zusammenfassen des Speichers. Dieses Plugin unterscheidet sich in vier Punkten: geplante Läufe, Sicherheit (Sicherung, Diffs, nie löschen), ein Prüfbericht mit Zahlen und Freigabe als Standard.
 
 ## Sicherheitsversprechen
 
@@ -53,7 +53,17 @@ Claude Code hat auch eine eingebaute Funktion zum Zusammenfassen des Speichers. 
 /plugin install memory-dreaming@memory-dreaming
 ```
 
-Nach der Installation sagen Sie „Räum meinen Speicher auf“, und es beginnt mit der Gesundheitsprüfung. Nur für die Prüfung führen Sie `python scripts/memory_health.py` aus. Python 3.9 oder neuer (nur Standardbibliothek; nichts weiter zu installieren).
+Nach der Installation sagen Sie „Räum meinen Speicher auf“, und es beginnt mit der Prüfung. Nur für die Prüfung führen Sie `python scripts/memory_check.py` aus. Python 3.9 oder neuer (nur Standardbibliothek; nichts weiter zu installieren).
+
+## Läuft automatisch
+
+Nach der Installation arbeiten die Hooks von selbst. Beim Sitzungsstart prüft das Plugin den Speicher schreibgeschützt (je Projekt höchstens einmal in 20 Stunden) und gibt Claude nur dann einen kurzen Hinweis, wenn aufgeräumt werden sollte. Claude fragt dann einmal, an einer passenden Stelle Ihrer Anfrage, ob aufgeräumt werden soll. Beim Sitzungsende wird nur die Uhrzeit festgehalten. Die Hooks ändern nie etwas: Das eigentliche Aufräumen übernimmt weiterhin der Skill `dream`, mit Backup und Ihrer Zustimmung. Überschreitet das Inhaltsverzeichnis sein Limit und gehen Inhalte verloren, meldet es sich ohne Rücksicht auf das 20-Stunden-Intervall.
+
+Zum Abschalten schreiben Sie Folgendes in `~/.claude/memory-dreaming/settings.json` (unter `CLAUDE_CONFIG_DIR`, falls Sie es nutzen). Der nächtliche Lauf ist jetzt optional.
+
+```
+{"hooks": false}
+```
 
 ## Jede Nacht ausführen
 
@@ -68,6 +78,7 @@ Wer einen vollständigen Gedächtnisordner (Tagebuch, Entscheidungsprotokoll, Pr
 | Pfad | Inhalt |
 |---|---|
 | `skills/dream/SKILL.md` | Das Vorgehen (prüfen, planen, freigeben, anwenden) |
+| `hooks/hooks.json` | Hooks für Sitzungsstart und -ende (automatische Prüfung und Hinweis) |
 | `scripts/` | Die Werkzeuge (nur Standardbibliothek): Speicher finden, Prüfung, Sicherung, Anwendung |
 | `docs/scheduling.md` | Einrichtung des nächtlichen Laufs |
 
