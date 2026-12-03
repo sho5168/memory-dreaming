@@ -29,13 +29,13 @@ class PluginLayout(unittest.TestCase):
     def test_versions_agree_everywhere(self):
         for relative in ('.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.cursor-plugin/plugin.json',
                          '.antigravity-plugin/plugin.json'):
-            self.assertEqual(load(relative)['version'], '1.0.1', relative)
-        self.assertEqual(load('.claude-plugin/marketplace.json')['plugins'][0]['version'], '1.0.1')
+            self.assertEqual(load(relative)['version'], '1.1.0', relative)
+        self.assertEqual(load('.claude-plugin/marketplace.json')['plugins'][0]['version'], '1.1.0')
 
     def test_manifests_are_valid_and_named(self):
         data = load('.claude-plugin/plugin.json')
         self.assertEqual(data['name'], 'memory-dreaming')
-        self.assertEqual(data['version'], '1.0.1')
+        self.assertEqual(data['version'], '1.1.0')
         market = load('.claude-plugin/marketplace.json')
         self.assertEqual(market['name'], 'memory-dreaming')
         self.assertEqual([p['name'] for p in market['plugins']], ['memory-dreaming'])
@@ -45,9 +45,23 @@ class PluginLayout(unittest.TestCase):
                 self.assertEqual(load(relative)['version'], data['version'])
         self.assertEqual(load('.agents/plugins/marketplace.json')['plugins'][0]['name'], 'memory-dreaming')
 
-    def test_no_hooks_commands_or_mcp(self):
-        for relative in ('hooks', 'hooks.json', 'commands', '.mcp.json'):
+    def test_no_commands_or_mcp(self):
+        for relative in ('commands', '.mcp.json', 'hooks.json'):
             self.assertFalse((ROOT / relative).exists(), relative)
+
+    def test_hooks_json_points_to_existing_script(self):
+        data = load('hooks/hooks.json')
+        self.assertEqual(set(data['hooks']), {'SessionStart', 'SessionEnd'})
+        for event, groups in data['hooks'].items():
+            for group in groups:
+                for hook in group['hooks']:
+                    with self.subTest(event=event):
+                        self.assertEqual(hook['type'], 'command')
+                        self.assertTrue(hook['command'].endswith('|| true'))
+                        self.assertIn('${CLAUDE_PLUGIN_ROOT}/scripts/memory_hook.py', hook['command'])
+                        self.assertIn('2>/dev/null', hook['command'])
+                        self.assertLessEqual(hook['timeout'], 10)
+        self.assertTrue((SCRIPTS / 'memory_hook.py').is_file())
 
     def test_skill_has_frontmatter(self):
         self.assertTrue(SKILL.is_file())

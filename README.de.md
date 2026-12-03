@@ -55,6 +55,16 @@ Claude Code hat auch eine eingebaute Funktion zum Zusammenfassen des Speichers. 
 
 Nach der Installation sagen Sie „Räum meinen Speicher auf“, und es beginnt mit der Prüfung. Nur für die Prüfung führen Sie `python scripts/memory_check.py` aus. Python 3.9 oder neuer (nur Standardbibliothek; nichts weiter zu installieren).
 
+## Läuft automatisch
+
+Nach der Installation arbeiten die Hooks von selbst. Beim Sitzungsstart prüft das Plugin den Speicher schreibgeschützt (je Projekt höchstens einmal in 20 Stunden) und gibt Claude nur dann einen kurzen Hinweis, wenn aufgeräumt werden sollte. Claude fragt dann einmal, an einer passenden Stelle Ihrer Anfrage, ob aufgeräumt werden soll. Beim Sitzungsende wird nur die Uhrzeit festgehalten. Die Hooks ändern nie etwas: Das eigentliche Aufräumen übernimmt weiterhin der Skill `dream`, mit Backup und Ihrer Zustimmung. Überschreitet das Inhaltsverzeichnis sein Limit und gehen Inhalte verloren, meldet es sich ohne Rücksicht auf das 20-Stunden-Intervall.
+
+Zum Abschalten schreiben Sie Folgendes in `~/.claude/memory-dreaming/settings.json` (unter `CLAUDE_CONFIG_DIR`, falls Sie es nutzen). Der nächtliche Lauf ist jetzt optional.
+
+```
+{"hooks": false}
+```
+
 ## Jede Nacht ausführen
 
 Das Plugin hat keine eigene Uhr. Rufen Sie es aus einer geplanten Aufgabe von Claude Code oder aus cron auf. Eine Nacht mit geschlossenem Mac wird übersprungen und beim nächsten Aufwachen nachgeholt. Siehe [docs/scheduling.md](docs/scheduling.md).
@@ -68,6 +78,7 @@ Wer einen vollständigen Gedächtnisordner (Tagebuch, Entscheidungsprotokoll, Pr
 | Pfad | Inhalt |
 |---|---|
 | `skills/dream/SKILL.md` | Das Vorgehen (prüfen, planen, freigeben, anwenden) |
+| `hooks/hooks.json` | Hooks für Sitzungsstart und -ende (automatische Prüfung und Hinweis) |
 | `scripts/` | Die Werkzeuge (nur Standardbibliothek): Speicher finden, Prüfung, Sicherung, Anwendung |
 | `docs/scheduling.md` | Einrichtung des nächtlichen Laufs |
 

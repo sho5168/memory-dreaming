@@ -55,6 +55,16 @@ Claude Code also has a built-in way to consolidate memory. This plugin differs i
 
 After installing, say "tidy my memory" and it starts with a check. For the check alone, run `python scripts/memory_check.py`. Python 3.9 or later (standard library only; nothing else to install).
 
+## It runs automatically
+
+Once installed, hooks work on their own. At session start the plugin checks the memory read-only (at most once per 20 hours for each project) and hands Claude a short note only when tidying is needed. Claude then asks once, at a natural break in your request, whether you would like it tidied. At session end it only records the time. Hooks never change anything: the actual tidying is still done by the `dream` skill, with a backup and your approval. When the index is over its limit and content is being dropped, it tells you without waiting for the 20-hour interval.
+
+To turn this off, write the following in `~/.claude/memory-dreaming/settings.json` (under `CLAUDE_CONFIG_DIR` if you use it). The nightly run is now optional.
+
+```
+{"hooks": false}
+```
+
 ## Run it every night
 
 The plugin has no clock of its own. Call it from a Claude Code scheduled task or from cron. A night when the Mac is closed is skipped and it catches up the next time the machine wakes. See [docs/scheduling.md](docs/scheduling.md).
@@ -68,6 +78,7 @@ If you want a full memory folder (diary, decision log, profile and more), use [o
 | Path | Contents |
 |---|---|
 | `skills/dream/SKILL.md` | The procedure (check, plan, approve, apply) |
+| `hooks/hooks.json` | Session start and end hooks (automatic check and note) |
 | `scripts/` | The tools (standard library only): locating memory, check, backup, apply |
 | `docs/scheduling.md` | Setting up the nightly run |
 

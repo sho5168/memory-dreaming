@@ -7,7 +7,7 @@ Claude Code 自身の組み込みメモリ（auto memory: `~/.claude/projects/<p
 - フォルダ名・ファイル名は英語
 - Python 3.9 互換、標準ライブラリだけ（新しい依存は足さない）。Windows でも動く（パスは `pathlib`、書くときは `utf-8`・LF）
 - 個人の値（メールアドレス・ID・実名・実際のパスなど）をコード・テスト・文書に書かない。テストは仮の HOME で動かし、実際の `~/.claude` に触れない
-- プラグインだけで完結させる。MCP サーバー・フック・コマンドは持たない
+- プラグインだけで完結させる。MCP サーバー・コマンドは持たない。フックはプラグイン本体（`hooks/hooks.json`）に置き、どの失敗でも会話を止めない
 - 数える・差分・控え・適用は Python、判断（統合・矛盾の解決・古さ）は LLM
 - 安全の約束:
   - 変更の前に必ず控えを取る（`memory_backup.py`）
@@ -25,6 +25,8 @@ Claude Code 自身の組み込みメモリ（auto memory: `~/.claude/projects/<p
 - `scripts/memory_check.py` 点検（読み取り専用。JSON と短い日本語）
 - `scripts/memory_backup.py` 控え（新しい N 件を残す）
 - `scripts/memory_apply.py` 承認された計画の適用（dry-run が既定）
+- `scripts/memory_hook.py` フックの入口（`session-start` は読み取り専用の点検と案内、`session-end` は時刻の記録だけ。書き換えない・常に終了コード0・止めるのは設定の `{"hooks": false}`）
+- `hooks/hooks.json` SessionStart / SessionEnd のフック
 - `skills/dream/SKILL.md` 手順書
 - `docs/scheduling.md` 夜の定期実行
 

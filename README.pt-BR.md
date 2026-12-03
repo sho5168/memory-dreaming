@@ -55,6 +55,16 @@ O Claude Code também tem uma forma embutida de consolidar a memória. Este plug
 
 Depois de instalar, diga "organize minha memória" e ele começa pela verificação. Só para a verificação, rode `python scripts/memory_check.py`. Python 3.9 ou superior (apenas biblioteca padrão; nada mais a instalar).
 
+## Funciona automaticamente
+
+Depois de instalado, os hooks atuam sozinhos. No início da sessão, o plugin verifica a memória somente para leitura (no máximo uma vez a cada 20 horas por projeto) e só avisa o Claude quando é preciso arrumar. O Claude pergunta uma vez, numa pausa natural do seu pedido, se você quer arrumar. No fim da sessão, apenas registra o horário. Os hooks nunca alteram nada: a arrumação de verdade continua com o skill `dream`, com backup e a sua aprovação. Se o índice passou do limite e conteúdo está sendo perdido, avisa sem esperar o intervalo de 20 horas.
+
+Para desligar, escreva o seguinte em `~/.claude/memory-dreaming/settings.json` (dentro de `CLAUDE_CONFIG_DIR`, se você o usa). A execução noturna agora é opcional.
+
+```
+{"hooks": false}
+```
+
 ## Executar toda noite
 
 O plugin não tem relógio próprio. Chame-o de uma tarefa agendada do Claude Code ou do cron. Uma noite com o Mac fechado é pulada e ele se atualiza quando a máquina acordar. Veja [docs/scheduling.md](docs/scheduling.md).
@@ -68,6 +78,7 @@ Se você quer uma pasta de memória completa (diário, registro de decisões, pe
 | Caminho | Conteúdo |
 |---|---|
 | `skills/dream/SKILL.md` | O procedimento (verificar, planejar, aprovar, aplicar) |
+| `hooks/hooks.json` | Hooks de início e fim de sessão (verificação e aviso automáticos) |
 | `scripts/` | As ferramentas (somente biblioteca padrão): localizar a memória, verificação, backup, aplicação |
 | `docs/scheduling.md` | Configuração da execução noturna |
 

@@ -55,6 +55,16 @@ Claude Code propose aussi une consolidation intégrée de la mémoire. Ce plugin
 
 Une fois installé, dites « range ma mémoire » et il commence par un contrôle. Pour le contrôle seul, lancez `python scripts/memory_check.py`. Python 3.9 ou supérieur (bibliothèque standard uniquement ; rien d'autre à installer).
 
+## Fonctionnement automatique
+
+Une fois installé, les hooks agissent seuls. Au début de la session, le plugin vérifie la mémoire en lecture seule (au plus une fois toutes les 20 heures par projet) et ne transmet à Claude une courte note que si un rangement est nécessaire. Claude vous demande alors une fois, à un moment naturel de votre demande, si vous souhaitez ranger. À la fin de la session, il enregistre seulement l'heure. Les hooks ne modifient jamais rien : le rangement réel reste fait par le skill `dream`, avec sauvegarde et votre accord. Si l'index dépasse sa limite et que du contenu est perdu, il prévient sans attendre l'intervalle de 20 heures.
+
+Pour le désactiver, écrivez ceci dans `~/.claude/memory-dreaming/settings.json` (sous `CLAUDE_CONFIG_DIR` si vous l'utilisez). L'exécution nocturne est désormais facultative.
+
+```
+{"hooks": false}
+```
+
 ## L'exécuter chaque nuit
 
 Le plugin n'a pas d'horloge propre. Appelez-le depuis une tâche planifiée de Claude Code ou depuis cron. Une nuit où le Mac est fermé est sautée et il rattrape son retard au réveil suivant. Voir [docs/scheduling.md](docs/scheduling.md).
@@ -68,6 +78,7 @@ Si vous voulez un dossier de mémoire complet (journal, registre des décisions,
 | Chemin | Contenu |
 |---|---|
 | `skills/dream/SKILL.md` | La procédure (contrôler, planifier, approuver, appliquer) |
+| `hooks/hooks.json` | Hooks de début et de fin de session (vérification et note automatiques) |
 | `scripts/` | Les outils (bibliothèque standard uniquement) : localisation de la mémoire, contrôle, sauvegarde, application |
 | `docs/scheduling.md` | Configuration de l'exécution nocturne |
 

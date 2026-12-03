@@ -55,6 +55,16 @@ Claude Code también tiene una forma integrada de consolidar la memoria. Este pl
 
 Tras instalarlo, di "ordena mi memoria" y empieza con una revisión. Solo para la revisión, ejecuta `python scripts/memory_check.py`. Python 3.9 o superior (solo biblioteca estándar; no hay nada más que instalar).
 
+## Funciona de forma automática
+
+Una vez instalado, los hooks actúan solos. Al iniciar la sesión, el plugin revisa la memoria en modo de solo lectura (como máximo una vez cada 20 horas por proyecto) y solo avisa a Claude cuando hace falta ordenar. Claude te pregunta una vez, en una pausa natural de tu petición, si quieres ordenarla. Al terminar la sesión solo registra la hora. Los hooks nunca cambian nada: el orden real lo hace el skill `dream`, con copia de seguridad y tu aprobación. Si el índice supera su límite y se está perdiendo contenido, avisa sin esperar el intervalo de 20 horas.
+
+Para desactivarlo, escribe lo siguiente en `~/.claude/memory-dreaming/settings.json` (bajo `CLAUDE_CONFIG_DIR` si lo usas). La ejecución nocturna ahora es opcional.
+
+```
+{"hooks": false}
+```
+
 ## Ejecutarlo cada noche
 
 El plugin no tiene reloj propio. Se invoca desde una tarea programada de Claude Code o desde cron. Una noche con el Mac cerrado se omite y se pone al día cuando el equipo despierte. Consulta [docs/scheduling.md](docs/scheduling.md).
@@ -68,6 +78,7 @@ Si quieres una carpeta de memoria completa (diario, registro de decisiones, perf
 | Ruta | Contenido |
 |---|---|
 | `skills/dream/SKILL.md` | El procedimiento (revisar, planificar, aprobar, aplicar) |
+| `hooks/hooks.json` | Hooks de inicio y fin de sesión (revisión y aviso automáticos) |
 | `scripts/` | Las herramientas (solo biblioteca estándar): localizar la memoria, revisión, copia, aplicación |
 | `docs/scheduling.md` | Configurar la ejecución nocturna |
 

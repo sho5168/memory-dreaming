@@ -55,6 +55,16 @@ Claude Code juga punya cara bawaan untuk merapikan memori. Plugin ini berbeda da
 
 Setelah dipasang, katakan "rapikan memori saya" dan ia mulai dengan pemeriksaan. Untuk pemeriksaan saja, jalankan `python scripts/memory_check.py`. Python 3.9 atau lebih baru (hanya pustaka standar; tidak ada yang perlu dipasang lagi).
 
+## Berjalan otomatis
+
+Setelah dipasang, hook bekerja sendiri. Saat sesi dimulai, plugin memeriksa memori secara read-only (paling banyak sekali per 20 jam untuk tiap proyek) dan hanya memberi Claude catatan singkat bila perlu dirapikan. Claude lalu bertanya sekali, di jeda yang wajar dari permintaan Anda, apakah ingin dirapikan. Saat sesi berakhir, ia hanya mencatat waktu. Hook tidak pernah mengubah apa pun: perapian sebenarnya tetap dilakukan skill `dream`, dengan cadangan dan persetujuan Anda. Bila indeks melewati batas dan isi terbuang, ia memberi tahu tanpa menunggu jeda 20 jam.
+
+Untuk mematikannya, tulis berikut ini di `~/.claude/memory-dreaming/settings.json` (di bawah `CLAUDE_CONFIG_DIR` jika Anda memakainya). Eksekusi malam kini bersifat opsional.
+
+```
+{"hooks": false}
+```
+
 ## Jalankan tiap malam
 
 Plugin tidak punya jam sendiri. Panggil dari tugas terjadwal Claude Code atau dari cron. Malam saat Mac tertutup dilewati dan akan menyusul saat mesin bangun berikutnya. Lihat [docs/scheduling.md](docs/scheduling.md).
@@ -68,6 +78,7 @@ Jika Anda ingin folder memori lengkap (buku harian, log keputusan, profil, dan l
 | Jalur | Isi |
 |---|---|
 | `skills/dream/SKILL.md` | Prosedurnya (periksa, rencana, setujui, terapkan) |
+| `hooks/hooks.json` | Hook awal dan akhir sesi (pemeriksaan dan catatan otomatis) |
 | `scripts/` | Alat-alatnya (hanya pustaka standar): menemukan memori, pemeriksaan, cadangan, penerapan |
 | `docs/scheduling.md` | Pengaturan eksekusi malam |
 
