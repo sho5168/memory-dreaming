@@ -5,7 +5,7 @@
 
 [日本語](README.md) | [English](README.en.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
-**Ein Plugin, das den eigenen Speicher von Claude Code sicher aufräumt.** Es prüft mit Zahlen einen zu langen Index, defekte Links, Duplikate, Widersprüche und veraltete Einträge, legt eine Sicherung an und wendet nur die Änderungen an, die Sie freigeben.
+**Ein Plugin, das den eigenen Speicher von Claude Code sicher aufräumt.** Es prüft mit Zahlen einen zu langen Index, defekte Links, Duplikate, Widersprüche und veraltete Einträge, legt eine Sicherung an und wendet nur die Änderungen an, die Sie freigeben. Nach der Installation prüft es automatisch und meldet sich nur, wenn es nötig ist.
 
 > Für alle ohne Gedächtnisordner (wie one-memory). Es betrifft nur den eingebauten Speicher, den Claude Code selbst schreibt (`~/.claude/projects/<project>/memory/`). Diese Version unterstützt nur Claude Code (Gemini, Codex und Cloud-Apps folgen in späteren Versionen).
 
@@ -13,17 +13,34 @@
 
 ## Was es tut
 
-![Ablauf: Claude-Code-Speicher, Prüfung, Plan, Freigabe, Anwendung. Vor dem Anwenden wird gesichert, alte Notizen wandern nach archive](docs/images/flow.svg)
+![Ablauf: Zu Beginn der Sitzung (automatisch) läuft eine Prüfung; nur bei Bedarf fragt Claude einmal; bei Ja folgen Plan, Freigabe, Anwenden. Vor dem Anwenden wird eine Sicherung angelegt, alte Notizen wandern nach archive](docs/images/flow.svg)
 
-Beim Start liest Claude Code nur die ersten 200 Zeilen oder 25KB von `MEMORY.md`. Wächst der Speicher, verdrängen veraltete Notizen und Duplikate den Index über diese Grenze hinaus, und wichtige Erinnerungen gehen verloren. Der Skill `dream` räumt in dieser Reihenfolge auf.
+Beim Start liest Claude Code nur die ersten 200 Zeilen oder 25KB von `MEMORY.md`. Wächst der Speicher, drängen veraltete Notizen und Duplikate den Index über diese Grenze, und gute Erinnerungen fallen weg. Nach der Installation arbeitet dieses Plugin von selbst.
 
-- **Prüfen**: Python zählt Indexlänge, defekte Links, verwaiste Dateien, Duplikate, mögliche Widersprüche und alte Einträge (nur lesend)
-- **Planen**: Die KI entwirft das Zusammenführen von Duplikaten, einen kürzeren Index, Details in Themendateien und das Ausmustern alter Notizen. Widersprüche korrigiert sie nie allein, sondern fragt nach
-- **Freigeben**: Es zeigt einen unified diff. Nichts wird geschrieben, bevor Sie zustimmen
-- **Anwenden**: Erst wird gesichert, dann geschrieben. Dateien werden nie gelöscht; sie wandern nach `archive/`
-- **Nächtlicher Lauf**: Während Sie schlafen, entstehen Prüfung und Plan, und morgens wartet es auf Ihre Freigabe
+1. **Prüfung (automatisch)**: Zu Beginn jeder Sitzung prüft das Plugin den Speicher. Sie ist schreibgeschützt und läuft pro Projekt höchstens einmal in 20 Stunden (jedes Mal, wenn der Index über der Grenze liegt). Python zählt Indexlänge, defekte Links, verwaiste Dateien, Duplikate, Widerspruchskandidaten und alte Einträge
+2. **Nachfrage (nur bei Bedarf)**: Nur wenn Aufräumen nötig ist, fragt Claude einmal, an einer natürlichen Pause in Ihrer Anfrage, ob aufgeräumt werden soll. Ist nichts nötig, sagt es nichts
+3. **Plan, dann Freigabe**: Bei Ja entwirft die KI das Zusammenführen von Duplikaten, einen kürzeren Index, das Auslagern von Details in Themendateien und ausgemusterte Notizen und zeigt ein Unified Diff. Widersprüche werden nie eigenmächtig behoben; es fragt Sie. Bis zu Ihrer Freigabe wird nichts geschrieben
+4. **Anwenden**: Zuerst eine Sicherung, dann wird geschrieben. Dateien werden nie gelöscht; sie wandern nach `archive/`
 
-Claude Code hat auch eine eingebaute Funktion zum Zusammenfassen des Speichers. Dieses Plugin unterscheidet sich in vier Punkten: geplante Läufe, Sicherheit (Sicherung, Diffs, nie löschen), ein Prüfbericht mit Zahlen und Freigabe als Standard.
+Sie können es auch selbst anstoßen, mit „Räum meinen Speicher auf“ oder „Prüf meinen Speicher“, dann laufen dieselben Schritte.
+
+### Unterschied zur eingebauten Konsolidierung von Claude Code
+
+Claude Code hat auch eine eingebaute Möglichkeit, den Speicher zu konsolidieren. Dieses Plugin unterscheidet sich in vier Punkten.
+
+- Es prüft automatisch und meldet sich nur bei Bedarf
+- Sicherheit: Sicherung, Diffs und kein Löschen
+- Ein Prüfbericht mit Zahlen
+- Standardmäßig mit Freigabe (ohne Freigabe handelt es nur, wenn Sie das wählen)
+
+## Installation (Claude Code)
+
+```
+/plugin marketplace add sho5168/memory-dreaming
+/plugin install memory-dreaming@memory-dreaming
+```
+
+Nach der Installation ist nichts weiter nötig. Es beginnt ab der nächsten Sitzung zu arbeiten. Wer nur die Prüfung von Hand ausführen will, nutzt `python scripts/memory_check.py`. Python 3.9 oder neuer (nur Standardbibliothek; nichts weiter zu installieren).
 
 ## Sicherheitsversprechen
 
@@ -46,28 +63,27 @@ Claude Code hat auch eine eingebaute Funktion zum Zusammenfassen des Speichers. 
 | Zu große Dateien | Dateien, die so lang sind, dass sie bei jedem Lesen Kontext verbrauchen |
 | Alte Datumsangaben | Dateien, die nur alte Datumsangaben enthalten |
 
-## Installation (Claude Code)
+## Einstellungen
 
-```
-/plugin marketplace add sho5168/memory-dreaming
-/plugin install memory-dreaming@memory-dreaming
-```
+Die Einstellungen stehen in `~/.claude/memory-dreaming/settings.json` (unter `CLAUDE_CONFIG_DIR`, falls Sie es nutzen). Es funktioniert auch ohne jeden Eintrag.
 
-Nach der Installation sagen Sie „Räum meinen Speicher auf“, und es beginnt mit der Prüfung. Nur für die Prüfung führen Sie `python scripts/memory_check.py` aus. Python 3.9 oder neuer (nur Standardbibliothek; nichts weiter zu installieren).
-
-## Läuft automatisch
-
-Nach der Installation arbeiten die Hooks von selbst. Beim Sitzungsstart prüft das Plugin den Speicher schreibgeschützt (je Projekt höchstens einmal in 20 Stunden) und gibt Claude nur dann einen kurzen Hinweis, wenn aufgeräumt werden sollte. Claude fragt dann einmal, an einer passenden Stelle Ihrer Anfrage, ob aufgeräumt werden soll. Beim Sitzungsende wird nur die Uhrzeit festgehalten. Die Hooks ändern nie etwas: Das eigentliche Aufräumen übernimmt weiterhin der Skill `dream`, mit Backup und Ihrer Zustimmung. Überschreitet das Inhaltsverzeichnis sein Limit und gehen Inhalte verloren, meldet es sich ohne Rücksicht auf das 20-Stunden-Intervall.
-
-Zum Abschalten schreiben Sie Folgendes in `~/.claude/memory-dreaming/settings.json` (unter `CLAUDE_CONFIG_DIR`, falls Sie es nutzen). Der nächtliche Lauf ist jetzt optional.
+Um die automatische Prüfung und die Nachfrage auszuschalten, schreiben Sie dies.
 
 ```
 {"hooks": false}
 ```
 
-## Jede Nacht ausführen
+Wer ohne Nachfrage aufräumen lassen will, wählt den Automatikmodus. Nach Abschluss der aktuellen Aufgabe werden nur sichere Änderungen angewendet. Widersprüche löst es nie selbst. Eine Sicherung wird trotzdem angelegt.
 
-Das Plugin hat keine eigene Uhr. Rufen Sie es aus einer geplanten Aufgabe von Claude Code oder aus cron auf. Eine Nacht mit geschlossenem Mac wird übersprungen und beim nächsten Aufwachen nachgeholt. Siehe [docs/scheduling.md](docs/scheduling.md).
+```
+{"mode": "auto"}
+```
+
+Hooks ändern nichts (am Sitzungsende halten sie nur die Zeit fest). Das Aufräumen selbst übernimmt der Skill `dream`, mit Sicherung und Ihrer Freigabe.
+
+## Nächtlicher Lauf (optional)
+
+Nicht erforderlich. Nur nutzen, wenn Prüfung und Plan über Nacht vorbereitet werden sollen und die Freigabe morgens wartet. Das Plugin hat keine eigene Uhr; rufen Sie es aus einer geplanten Aufgabe von Claude Code oder aus cron auf. Eine Nacht mit geschlossenem Mac wird übersprungen und beim nächsten Aufwachen nachgeholt. Siehe [docs/scheduling.md](docs/scheduling.md).
 
 ## Verhältnis zu one-memory
 

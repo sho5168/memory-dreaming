@@ -5,7 +5,7 @@
 
 [日本語](README.md) | [English](README.en.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
-**A plugin that safely tidies Claude Code's own memory.** It checks an oversized index, broken links, duplicates, contradictions and stale items with real numbers, takes a backup, and applies only the changes you approve.
+**A plugin that safely tidies Claude Code's own memory.** It checks an oversized index, broken links, duplicates, contradictions and stale items with real numbers, takes a backup, and applies only the changes you approve. Once installed, it checks automatically and speaks up only when needed.
 
 > For people who do not have a memory folder (such as one-memory). It only covers the built-in memory Claude Code writes by itself (`~/.claude/projects/<project>/memory/`). This version supports Claude Code only (Gemini, Codex and the cloud apps come in later versions).
 
@@ -13,17 +13,34 @@
 
 ## What it does
 
-![Flow: Claude Code memory, check, plan, approve, apply. A backup is taken before applying and old notes move to archive](docs/images/flow.svg)
+![Flow: at the start of a session (automatic) a check runs; only when needed Claude asks once; on yes, plan, approve, apply. A backup is taken before applying and old notes move to archive](docs/images/flow.svg)
 
-At startup Claude Code reads only the first 200 lines or 25KB of `MEMORY.md`. As memory grows, stale notes and duplicates push the index past that limit and good memories get dropped. The `dream` skill tidies it in this order.
+At startup Claude Code reads only the first 200 lines or 25KB of `MEMORY.md`. As memory grows, stale notes and duplicates push the index past that limit and good memories get dropped. Once installed, this plugin works on its own.
 
-- **Check**: Python counts index length, broken links, orphan files, duplicates, contradiction candidates and old items (read-only)
-- **Plan**: the AI drafts merges of duplicates, a shorter index, details moved into topic files and retired notes. Contradictions are never fixed on its own; it asks you
-- **Approve**: it shows a unified diff. Nothing is written until you say yes
-- **Apply**: it takes a backup first, then writes. Files are never deleted; they move to `archive/`
-- **Nightly run**: while you sleep it makes the check and the plan, then waits for your approval in the morning
+1. **Check (automatic)**: at the start of each session the plugin checks the memory. It is read-only and runs at most once per 20 hours for each project (every time if the index is over its limit). Python counts index length, broken links, orphan files, duplicates, contradiction candidates and old items
+2. **Ask (only when needed)**: only when tidying is needed, Claude asks once, at a natural break in your request, whether you would like it tidied. If nothing is needed, it says nothing
+3. **Plan, then approve**: if you say yes, the AI drafts merges of duplicates, a shorter index, details moved into topic files and retired notes, and shows a unified diff. Contradictions are never fixed on its own; it asks you. Nothing is written until you approve
+4. **Apply**: it takes a backup first, then writes. Files are never deleted; they move to `archive/`
 
-Claude Code also has a built-in way to consolidate memory. This plugin differs in four ways: scheduled runs, safety (backup, diffs, never deleting), a numeric check report, and approval by default.
+You can also ask it yourself, with "tidy my memory" or "check my memory", and the same steps run.
+
+### How it differs from Claude Code's built-in consolidation
+
+Claude Code also has a built-in way to consolidate memory. This plugin differs in four ways.
+
+- It checks automatically and speaks up only when needed
+- Safety: backup, diffs, and never deleting
+- A check report with real numbers
+- Approval by default (it acts without approval only if you opt in)
+
+## Install (Claude Code)
+
+```
+/plugin marketplace add sho5168/memory-dreaming
+/plugin install memory-dreaming@memory-dreaming
+```
+
+Nothing else is needed after installing. It starts working from the next session. To run only the check by hand, use `python scripts/memory_check.py`. Python 3.9 or later (standard library only; nothing else to install).
 
 ## Safety promises
 
@@ -46,28 +63,27 @@ Claude Code also has a built-in way to consolidate memory. This plugin differs i
 | Oversized files | Files so long they eat context every time they are read |
 | Old dates | Files that only contain old dates |
 
-## Install (Claude Code)
+## Settings
 
-```
-/plugin marketplace add sho5168/memory-dreaming
-/plugin install memory-dreaming@memory-dreaming
-```
+Settings go in `~/.claude/memory-dreaming/settings.json` (under `CLAUDE_CONFIG_DIR` if you use it). It works without writing anything.
 
-After installing, say "tidy my memory" and it starts with a check. For the check alone, run `python scripts/memory_check.py`. Python 3.9 or later (standard library only; nothing else to install).
-
-## It runs automatically
-
-Once installed, hooks work on their own. At session start the plugin checks the memory read-only (at most once per 20 hours for each project) and hands Claude a short note only when tidying is needed. Claude then asks once, at a natural break in your request, whether you would like it tidied. At session end it only records the time. Hooks never change anything: the actual tidying is still done by the `dream` skill, with a backup and your approval. When the index is over its limit and content is being dropped, it tells you without waiting for the 20-hour interval.
-
-To turn this off, write the following in `~/.claude/memory-dreaming/settings.json` (under `CLAUDE_CONFIG_DIR` if you use it). The nightly run is now optional.
+To turn off the automatic check and the prompt, write this.
 
 ```
 {"hooks": false}
 ```
 
-## Run it every night
+If you want it to tidy without asking, choose auto mode. After the current task is finished, it applies only safe changes. It never resolves contradictions by itself. A backup is still taken.
 
-The plugin has no clock of its own. Call it from a Claude Code scheduled task or from cron. A night when the Mac is closed is skipped and it catches up the next time the machine wakes. See [docs/scheduling.md](docs/scheduling.md).
+```
+{"mode": "auto"}
+```
+
+Hooks never change anything (at session end they only record the time). The tidying itself is done by the `dream` skill, with a backup and your approval.
+
+## Nightly run (optional)
+
+Not required. Use it only if you want the check and plan prepared while you sleep, with approval waiting in the morning. The plugin has no clock of its own, so call it from a Claude Code scheduled task or from cron. A night when the Mac is closed is skipped and it catches up the next time the machine wakes. See [docs/scheduling.md](docs/scheduling.md).
 
 ## Relation to one-memory
 

@@ -5,7 +5,7 @@
 
 [日本語](README.md) | [English](README.en.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
-**Plugin yang merapikan memori bawaan Claude Code dengan aman.** Memeriksa dengan angka indeks yang terlalu panjang, tautan rusak, duplikat, kontradiksi, dan item lama, membuat cadangan, lalu hanya menerapkan perubahan yang Anda setujui.
+**Plugin yang merapikan memori bawaan Claude Code dengan aman.** Memeriksa dengan angka indeks yang terlalu panjang, tautan rusak, duplikat, kontradiksi, dan item lama, membuat cadangan, lalu hanya menerapkan perubahan yang Anda setujui. Setelah dipasang, ia memeriksa otomatis dan hanya bersuara saat perlu.
 
 > Untuk orang yang tidak punya folder memori (seperti one-memory). Hanya mencakup memori bawaan yang ditulis Claude Code sendiri (`~/.claude/projects/<project>/memory/`). Versi ini hanya mendukung Claude Code (Gemini, Codex, dan aplikasi cloud menyusul di versi berikutnya).
 
@@ -13,17 +13,34 @@
 
 ## Fungsinya
 
-![Alur: memori Claude Code, pemeriksaan, rencana, persetujuan, penerapan. Cadangan dibuat sebelum menerapkan dan catatan lama dipindah ke archive](docs/images/flow.svg)
+![Alur: saat sesi dimulai (otomatis) pemeriksaan berjalan; hanya bila perlu Claude bertanya sekali; jika Anda setuju, rencana, persetujuan, penerapan. Sebelum diterapkan dibuat cadangan dan catatan lama dipindah ke archive](docs/images/flow.svg)
 
-Saat mulai, Claude Code hanya membaca 200 baris pertama atau 25KB dari `MEMORY.md`. Saat memori membesar, catatan lama dan duplikat mendorong indeks melewati batas itu dan ingatan penting terbuang. Skill `dream` merapikannya dengan urutan berikut.
+Saat mulai, Claude Code hanya membaca 200 baris pertama atau 25KB dari `MEMORY.md`. Ketika memori membesar, catatan lama dan duplikat mendorong indeks melewati batas itu dan ingatan penting terlewat. Setelah dipasang, plugin ini bekerja sendiri.
 
-- **Periksa**: Python menghitung panjang indeks, tautan rusak, berkas yatim, duplikat, kandidat kontradiksi, dan item lama (hanya baca)
-- **Rencana**: AI menyusun usulan penggabungan duplikat, indeks yang lebih pendek, detail yang dipindah ke berkas topik, dan pemensiunan catatan lama. Kontradiksi tidak diperbaiki sendiri, melainkan ditanyakan kepada Anda
-- **Setujui**: menampilkan unified diff. Tidak ada yang ditulis sebelum Anda menjawab ya
-- **Terapkan**: membuat cadangan dulu, lalu menulis. Berkas tidak pernah dihapus; dipindah ke `archive/`
-- **Jalan tiap malam**: saat Anda tidur, ia membuat pemeriksaan dan rencana, lalu menunggu persetujuan Anda di pagi hari
+1. **Pemeriksaan (otomatis)**: setiap sesi dimulai, plugin memeriksa memori. Hanya-baca, dan paling sering sekali per 20 jam untuk tiap proyek (setiap kali jika indeks melewati batas). Python menghitung panjang indeks, tautan rusak, berkas yatim, duplikat, kandidat kontradiksi, dan item lama
+2. **Bersuara (hanya bila perlu)**: hanya saat perlu dirapikan, Claude bertanya sekali, di jeda alami permintaan Anda, apakah ingin dirapikan. Jika tidak perlu, ia diam
+3. **Rencana, lalu persetujuan**: jika Anda setuju, AI menyusun usulan penggabungan duplikat, indeks yang lebih pendek, detail dipindah ke berkas topik, dan catatan yang dipensiunkan, lalu menampilkan unified diff. Kontradiksi tidak pernah diperbaiki sendiri; ia bertanya kepada Anda. Tidak ada yang ditulis sampai Anda menyetujui
+4. **Penerapan**: membuat cadangan dulu, baru menulis. Berkas tidak pernah dihapus; dipindah ke `archive/`
 
-Claude Code juga punya cara bawaan untuk merapikan memori. Plugin ini berbeda dalam empat hal: eksekusi terjadwal, keamanan (cadangan, diff, tidak pernah menghapus), laporan pemeriksaan berangka, dan persetujuan sebagai default.
+Anda juga bisa memintanya sendiri, dengan "rapikan memori saya" atau "periksa memori saya", dan langkah yang sama berjalan.
+
+### Perbedaan dengan konsolidasi bawaan Claude Code
+
+Claude Code juga punya cara bawaan untuk merapikan memori. Plugin ini berbeda dalam empat hal.
+
+- Memeriksa otomatis dan hanya bersuara saat perlu
+- Keamanan: cadangan, diff, dan tidak pernah menghapus
+- Laporan pemeriksaan dengan angka
+- Persetujuan sebagai bawaan (bertindak tanpa persetujuan hanya jika Anda memilihnya)
+
+## Pemasangan (Claude Code)
+
+```
+/plugin marketplace add sho5168/memory-dreaming
+/plugin install memory-dreaming@memory-dreaming
+```
+
+Setelah dipasang, tidak perlu apa-apa lagi. Ia mulai bekerja dari sesi berikutnya. Untuk menjalankan pemeriksaan saja secara manual, pakai `python scripts/memory_check.py`. Python 3.9 atau lebih baru (hanya pustaka standar; tidak ada yang perlu dipasang lagi).
 
 ## Janji keamanan
 
@@ -46,28 +63,27 @@ Claude Code juga punya cara bawaan untuk merapikan memori. Plugin ini berbeda da
 | Berkas terlalu besar | Berkas yang begitu panjang sehingga memakan konteks setiap dibaca |
 | Tanggal lama | Berkas yang hanya berisi tanggal lama |
 
-## Pemasangan (Claude Code)
+## Pengaturan
 
-```
-/plugin marketplace add sho5168/memory-dreaming
-/plugin install memory-dreaming@memory-dreaming
-```
+Pengaturan ditulis di `~/.claude/memory-dreaming/settings.json` (di bawah `CLAUDE_CONFIG_DIR` jika Anda memakainya). Tetap berjalan tanpa menulis apa pun.
 
-Setelah dipasang, katakan "rapikan memori saya" dan ia mulai dengan pemeriksaan. Untuk pemeriksaan saja, jalankan `python scripts/memory_check.py`. Python 3.9 atau lebih baru (hanya pustaka standar; tidak ada yang perlu dipasang lagi).
-
-## Berjalan otomatis
-
-Setelah dipasang, hook bekerja sendiri. Saat sesi dimulai, plugin memeriksa memori secara read-only (paling banyak sekali per 20 jam untuk tiap proyek) dan hanya memberi Claude catatan singkat bila perlu dirapikan. Claude lalu bertanya sekali, di jeda yang wajar dari permintaan Anda, apakah ingin dirapikan. Saat sesi berakhir, ia hanya mencatat waktu. Hook tidak pernah mengubah apa pun: perapian sebenarnya tetap dilakukan skill `dream`, dengan cadangan dan persetujuan Anda. Bila indeks melewati batas dan isi terbuang, ia memberi tahu tanpa menunggu jeda 20 jam.
-
-Untuk mematikannya, tulis berikut ini di `~/.claude/memory-dreaming/settings.json` (di bawah `CLAUDE_CONFIG_DIR` jika Anda memakainya). Eksekusi malam kini bersifat opsional.
+Untuk mematikan pemeriksaan otomatis dan pertanyaannya, tulis ini.
 
 ```
 {"hooks": false}
 ```
 
-## Jalankan tiap malam
+Jika ingin merapikan tanpa bertanya, pilih mode otomatis. Setelah tugas yang sedang berjalan selesai, hanya perubahan yang aman yang diterapkan. Kontradiksi tidak pernah diselesaikan sendiri. Cadangan tetap dibuat.
 
-Plugin tidak punya jam sendiri. Panggil dari tugas terjadwal Claude Code atau dari cron. Malam saat Mac tertutup dilewati dan akan menyusul saat mesin bangun berikutnya. Lihat [docs/scheduling.md](docs/scheduling.md).
+```
+{"mode": "auto"}
+```
+
+Hook tidak mengubah apa pun (saat sesi berakhir hanya mencatat waktu). Perapiannya sendiri dilakukan skill `dream`, dengan cadangan dan persetujuan Anda.
+
+## Jalankan tiap malam (opsional)
+
+Tidak wajib. Pakai hanya jika Anda ingin pemeriksaan dan rencana disiapkan saat tidur, dengan persetujuan menunggu di pagi hari. Plugin tidak punya jam sendiri, jadi panggil dari tugas terjadwal Claude Code atau cron. Malam saat Mac tertutup dilewati dan dikejar saat bangun berikutnya. Lihat [docs/scheduling.md](docs/scheduling.md).
 
 ## Hubungan dengan one-memory
 
