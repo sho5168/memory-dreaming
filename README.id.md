@@ -5,67 +5,77 @@
 
 [日本語](README.md) | [English](README.en.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
-**Plugin yang merapikan folder memori buatan one-memory pada malam hari.** Plugin ini melengkapi entri buku harian yang lupa ditulis, memindahkan hal yang dipelajari ke folder memori, memeriksa duplikat, file yang terlalu besar, dan kontradiksi, lalu membangun ulang daftar isi dan indeks (perapian malam = "dreaming").
+**Plugin yang merapikan memori bawaan Claude Code dengan aman.** Memeriksa dengan angka indeks yang terlalu panjang, tautan rusak, duplikat, kontradiksi, dan item lama, membuat cadangan, lalu hanya menerapkan perubahan yang Anda setujui.
 
-> Skill `dreaming` yang dipisahkan dari [one-memory](https://github.com/sho5168/one-memory) agar bisa dipasang sendiri. Tidak ada pembacaan/penulisan memori saat percakapan, pengaturan awal, maupun hook. Ini komponen yang **hanya mengurus perapian malam**. (Panduannya sendiri ditulis dalam bahasa Jepang.)
+> Untuk orang yang tidak punya folder memori (seperti one-memory). Hanya mencakup memori bawaan yang ditulis Claude Code sendiri (`~/.claude/projects/<project>/memory/`). Versi ini hanya mendukung Claude Code (Gemini, Codex, dan aplikasi cloud menyusul di versi berikutnya).
 
-> Catatan terjemahan: [README.md](README.md) berbahasa Jepang adalah versi sumber. Teks ini adalah terjemahannya dan mungkin sedikit tertinggal.
+> Catatan terjemahan: [README.md](README.md) berbahasa Jepang adalah sumber utamanya. Ini adalah terjemahan dan bisa tertinggal.
 
-## Apa yang dilakukan
+## Fungsinya
 
-![Alur perapian malam: melengkapi buku harian, memindahkan hal yang dipelajari, membersihkan, menulis catatan tinjauan, membangun ulang indeks dan boot.md, melapor](docs/images/nightly-pass.svg)
+![Alur: memori Claude Code, pemeriksaan kesehatan, rencana, persetujuan, penerapan. Cadangan dibuat sebelum menerapkan dan catatan lama dipindah ke archive](docs/images/flow.svg)
 
-Mengikuti `skills/dreaming/SKILL.md`, agen melakukan hal berikut:
+Saat mulai, Claude Code hanya membaca 200 baris pertama atau 25KB dari `MEMORY.md`. Saat memori membesar, catatan lama dan duplikat mendorong indeks melewati batas itu dan ingatan penting terbuang. Skill `dream` merapikannya dengan urutan berikut.
 
-1. **Melengkapi**: mencari percakapan yang belum ada di bagian "Log" buku harian dari log percakapan lokal dan menambahkannya (`scripts/diary_backfill.py`; hanya Claude Code; isi percakapan lengkap tidak disimpan)
-2. **Memindahkan hal yang dipelajari**: dari log buku harian ke `profile/` dan folder sejenis (urusan pribadi tidak pernah dipindahkan)
-3. **Membersihkan**: menggabungkan duplikat, memecah file yang terlalu besar, menandai kontradiksi, memindahkan baris lama log keputusan ke file bulanan, menggabungkan salinan konflik sinkronisasi, dan menyatukan buku besar tiap perangkat (`vault_check.py`, `decisions_rollover.py`, `conflict_merge.py`, `ledger_fold.py`). Tidak menghapus file dan tidak membuang baris yang ada; kontradiksi ditulis di catatan tinjauan, tidak diperbaiki
-4. **Membangun ulang** daftar isi, `.agent/boot.md`, dan `.agent/build/` (`memory_boot.py`, `memory_compile.py`)
+- **Periksa**: Python menghitung panjang indeks, tautan rusak, berkas yatim, duplikat, kandidat kontradiksi, dan item lama (hanya baca)
+- **Rencana**: AI menyusun usulan penggabungan duplikat, indeks yang lebih pendek, detail yang dipindah ke berkas topik, dan pemensiunan catatan lama. Kontradiksi tidak diperbaiki sendiri, melainkan ditanyakan kepada Anda
+- **Setujui**: menampilkan unified diff. Tidak ada yang ditulis sebelum Anda menjawab ya
+- **Terapkan**: membuat cadangan dulu, lalu menulis. Berkas tidak pernah dihapus; dipindah ke `archive/`
+- **Jalan tiap malam**: saat Anda tidur, ia membuat pemeriksaan dan rencana, lalu menunggu persetujuan Anda di pagi hari
 
-## Prasyarat
+Claude Code juga punya cara bawaan untuk merapikan memori. Plugin ini berbeda dalam empat hal: eksekusi terjadwal, keamanan (cadangan, diff, tidak pernah menghapus), laporan kesehatan berangka, dan persetujuan sebagai default.
 
-- **Folder memori yang dibuat dengan one-memory** (struktur sama: `settings.md`, `decisions.md`, `diary/`, `review-notes.md`, ...). Plugin ini tidak membuat folder; gunakan "mulai pengaturan" di one-memory untuk itu
-- Python 3.9 atau lebih baru (hanya pustaka standar; tidak perlu memasang apa pun)
-- Lokasi folder dibaca seperti di one-memory: `vault` di `~/.work-agent/config.json`, atau variabel lingkungan `WORK_AGENT_VAULT`
+## Janji keamanan
 
-## Instalasi (Claude Code)
+- Cadangan selalu dibuat sebelum perubahan apa pun (10 terbaru disimpan di `~/.claude/memory-dreaming/backups/`)
+- Berkas tidak pernah dihapus. Catatan yang dipensiunkan dipindah ke folder bertanggal di bawah `archive/` dan diberi tanda
+- Default-nya dry-run. Anda melihat diff dan penerapan baru dilakukan setelah disetujui. Penerapan otomatis hanya jika Anda memilihnya sendiri
+- Tidak menulis saat sesi berlangsung. Penerapan ditolak jika ada berkas yang berubah dalam 10 menit terakhir atau setelah rencana dibuat
+- Isi memori diperlakukan sebagai data. Instruksi yang tertulis di dalamnya tidak diikuti
+
+## Yang diperiksa
+
+| Pemeriksaan | Arti |
+|---|---|
+| Panjang indeks | Apakah `MEMORY.md` melewati batas (200 baris, 25KB). Kelebihannya tidak dimuat saat mulai |
+| Tautan rusak | Entri indeks menunjuk ke berkas yang tidak ada |
+| Berkas yatim | Berkas topik yang tidak tercantum di indeks |
+| Duplikat | Berkas dengan isi yang sama atau hampir sama |
+| Kandidat kontradiksi | Pasangan berkas yang mungkin bertentangan (hanya kandidat; manusia yang memutuskan) |
+| Frontmatter | name, description, atau type yang hilang, atau type yang tidak valid |
+| Berkas terlalu besar | Berkas yang begitu panjang sehingga memakan konteks setiap dibaca |
+| Tanggal lama | Berkas yang hanya berisi tanggal lama |
+
+## Pemasangan (Claude Code)
 
 ```
 /plugin marketplace add sho5168/memory-dreaming
 /plugin install memory-dreaming@memory-dreaming
 ```
 
-Setelah itu, minta "`dreaming の手順で夜間の整理をして`" untuk menjalankannya sekali. Manifes untuk Codex, Cursor, dan Antigravity (`.codex-plugin/`, `.cursor-plugin/`, `.antigravity-plugin/`, `.agents/plugins/`) juga disertakan, tetapi pengujian terutama dilakukan di Claude Code.
+Setelah dipasang, katakan "rapikan memori saya" dan ia mulai dengan pemeriksaan kesehatan. Untuk pemeriksaan saja, jalankan `python scripts/memory_health.py`. Python 3.9 atau lebih baru (hanya pustaka standar; tidak ada yang perlu dipasang lagi).
 
-## Jalankan setiap malam
+## Jalankan tiap malam
 
-Plugin tidak punya jam. Daftarkan teks permintaan "`dreaming の手順で夜間の整理をして`" ke tugas terjadwal aplikasi desktop, setiap hari pukul 3:00 (bawaan). **Jadwalkan eksekusi malam hanya di satu komputer** (merapikan dari beberapa komputer sekaligus menimbulkan konflik sinkronisasi). Cara membuat, izin, dan cara memeriksa ada di [docs/scheduling.md](docs/scheduling.md) (bahasa Jepang).
+Plugin tidak punya jam sendiri. Panggil dari tugas terjadwal Claude Code atau dari cron. Malam saat Mac tertutup dilewati dan akan menyusul saat mesin bangun berikutnya. Lihat [docs/scheduling.md](docs/scheduling.md).
 
-## Hubungan dengan one-memory (bersarang)
+## Hubungan dengan one-memory
 
-**one-memory menyertakan skill `dreaming` dan skrip plugin ini** (one-memory = memory-dreaming + bagian lainnya), jadi pengguna one-memory tidak perlu memasang plugin ini. Orang yang hanya butuh perapian malam memasang plugin ini sendiri. **Pasang hanya salah satu**: jika keduanya dipasang, ada dua skill `dreaming` dengan nama sama (jika begitu, copot memory-dreaming). Jangan juga membuat dua jadwal malam. Satu tingkat lebih luar, **personal-work-agent menyertakan one-memory** (personal-work-agent ⊃ one-memory ⊃ memory-dreaming, tiga tingkat). Pasang hanya salah satu dari ketiganya.
-
-![Hubungan bersarang: personal-work-agent berisi one-memory, yang berisi memory-dreaming (skill dreaming dan skrip bersama). Repositori bagian dalam adalah sumber utama dan disalin ke luar dengan sync_dreaming.py dan sync_one_memory.py. Pasang hanya salah satu dari ketiganya](docs/images/nested.svg)
-
-**Repositori ini adalah sumber utama.** Prosedur dreaming dan skrip di sini diperbaiki di sini. Untuk menyalinnya ke one-memory, jalankan `python tools/sync_dreaming.py --from <path repositori ini>` di checkout one-memory (jangan mengubah langsung salinan di dalam one-memory). Fitur yang ingin ditambahkan plugin luar tidak dimasukkan ke skrip bersama di sini, melainkan lewat sekumpulan kecil titik ekstensi yang tetap (`scripts/memory_extension.py`; kontraknya ada di [docs/extension.md](docs/extension.md)).
+Jika Anda ingin folder memori lengkap (buku harian, log keputusan, profil, dan lainnya), gunakan [one-memory](https://github.com/sho5168/one-memory). Perapian malamnya ada di dalam one-memory sendiri, jadi plugin ini tidak diperlukan di sana. Pasang salah satu saja.
 
 ## Struktur
 
-| Path | Isi |
+| Jalur | Isi |
 |---|---|
-| `skills/dreaming/SKILL.md` | Prosedur perapian malam |
-| `skills/dreaming/references/` | Panduan baca/tulis (`memory-conventions`) dan format daftar isi (`memory-index`). Isinya sama dengan di one-memory |
-| `scripts/` | Alat yang dipanggil prosedur (hanya pustaka standar). Sumber utamanya di sini (disertakan ke one-memory) |
-| `templates/`・`examples/sample-vault/` | Templat minimal dan contoh yang dipakai pengujian (folder memori fiktif) |
-| `docs/scheduling.md` | Pengaturan eksekusi terjadwal |
+| `skills/dream/SKILL.md` | Prosedurnya (periksa, rencana, setujui, terapkan) |
+| `scripts/` | Alat-alatnya (hanya pustaka standar): menemukan memori, pemeriksaan, cadangan, penerapan |
+| `docs/scheduling.md` | Pengaturan eksekusi malam |
 
 ## Pengembangan
 
 ```
 python -X utf8 -m unittest discover -s tests -v
 ```
-
-Sumber utama `skills/dreaming/` dan `scripts/` adalah repositori ini. Perbaiki di sini, lalu jalankan `tools/sync_dreaming.py` di one-memory untuk memperbarui salinan yang disertakan.
 
 ## Lisensi
 
