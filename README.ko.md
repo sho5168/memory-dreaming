@@ -87,7 +87,13 @@ Claude Code에도 메모리를 정리하는 내장 기능이 있습니다. 이 �
 
 ## one-memory와의 관계
 
-일기, 결정 기록, 프로필까지 갖춘 메모리 폴더를 원하면 [one-memory](https://github.com/sho5168/one-memory)를 쓰세요. 그쪽의 야간 정리는 one-memory가 직접 하므로 이 플러그인은 필요 없습니다. 둘 중 하나만 설치하세요.
+일기, 결정 기록, 프로필까지 갖춘 메모리 폴더를 원하면 [one-memory](https://github.com/sho5168/one-memory)를 쓰세요. 그쪽의 야간 정리는 one-memory가 직접 합니다.
+
+one-memory와 personal-work-agent는 모두 이 플러그인을 함께 포함합니다(Claude의 메모리 정리 = `dream`. one-memory의 메모리 폴더 정리인 `dreaming`과는 별개입니다). 둘 중 하나를 쓴다면 단독 memory-dreaming은 제거하세요. 둘 다 설치돼 있어도 훅이 같은 세션에서 두 번 안내하지는 않지만, 하나면 충분합니다.
+
+```
+claude plugin uninstall memory-dreaming@memory-dreaming
+```
 
 ## 구성
 

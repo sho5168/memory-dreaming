@@ -85,7 +85,13 @@ Claude Code には組み込みの整理機能もある。このプラグイン�
 
 ## one-memory との関係
 
-記憶フォルダ（日記・決定ログ・プロフィールなど）まで持ちたい人は [one-memory](https://github.com/sho5168/one-memory) を使う。そちらの夜間整理は one-memory 自身が持つので、このプラグインは要らない。どちらか一方だけ入れる。
+記憶フォルダ（日記・決定ログ・プロフィールなど）まで持ちたい人は [one-memory](https://github.com/sho5168/one-memory) を使う。そちらの夜間整理は one-memory 自身が持つ。
+
+one-memory と personal-work-agent は、このプラグインを同梱している（Claude のメモリ整理 = `dream`。記憶フォルダの整理 = one-memory の `dreaming` とは別もの）。どちらかを使っているなら、単体の memory-dreaming は外す。入れたままでも、フックは同じセッションで二重には案内しないが、1つあれば足りる。
+
+```
+claude plugin uninstall memory-dreaming@memory-dreaming
+```
 
 ## 構成
 

@@ -87,7 +87,13 @@ Claude Code 也有内置的记忆整理功能。本插件的区别有四点。
 
 ## 与 one-memory 的关系
 
-如果你想要完整的记忆文件夹（日记、决策记录、个人资料等），请使用 [one-memory](https://github.com/sho5168/one-memory)。它的夜间整理由 one-memory 自己负责，所以不需要本插件。两者只装其一。
+如果你想要完整的记忆文件夹（日记、决策记录、个人资料等），请使用 [one-memory](https://github.com/sho5168/one-memory)。它的夜间整理由 one-memory 自己负责。
+
+one-memory 和 personal-work-agent 都内置了本插件（整理 Claude 的记忆 = `dream`，与 one-memory 整理记忆文件夹的 `dreaming` 是两回事）。如果你在用其中任何一个，请卸载单独安装的 memory-dreaming。即使两者都装了，钩子在同一会话里也不会重复提示，但一份就够了。
+
+```
+claude plugin uninstall memory-dreaming@memory-dreaming
+```
 
 ## 结构
 

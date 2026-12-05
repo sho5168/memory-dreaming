@@ -87,7 +87,13 @@ No es obligatoria. Úsala solo si quieres tener la revisión y el plan listos mi
 
 ## Relación con one-memory
 
-Si quieres una carpeta de memoria completa (diario, registro de decisiones, perfil y más), usa [one-memory](https://github.com/sho5168/one-memory). Su orden nocturno vive dentro de one-memory, así que no necesitas este plugin allí. Instala solo uno de los dos.
+Si quieres una carpeta de memoria completa (diario, registro de decisiones, perfil y más), usa [one-memory](https://github.com/sho5168/one-memory). Su orden nocturno vive dentro de one-memory.
+
+one-memory y personal-work-agent incluyen este plugin (ordenar la memoria de Claude = `dream`, distinto del `dreaming` de one-memory, que ordena la carpeta de memoria). Si usas cualquiera de los dos, desinstala el memory-dreaming independiente. Aunque estén instalados ambos, los hooks no avisan dos veces en la misma sesión, pero con una copia basta.
+
+```
+claude plugin uninstall memory-dreaming@memory-dreaming
+```
 
 ## Estructura
 

@@ -87,7 +87,13 @@ Claude Code 也有內建的記憶整理功能。本外掛的差異有四點。
 
 ## 與 one-memory 的關係
 
-如果你想要完整的記憶資料夾（日記、決策紀錄、個人檔案等），請使用 [one-memory](https://github.com/sho5168/one-memory)。它的夜間整理由 one-memory 自己負責，所以不需要本外掛。兩者只裝其一。
+如果你想要完整的記憶資料夾（日記、決策紀錄、個人檔案等），請使用 [one-memory](https://github.com/sho5168/one-memory)。它的夜間整理由 one-memory 自己負責。
+
+one-memory 和 personal-work-agent 都內建了本外掛（整理 Claude 的記憶 = `dream`，與 one-memory 整理記憶資料夾的 `dreaming` 是兩回事）。如果你在用其中任何一個，請解除安裝單獨安裝的 memory-dreaming。即使兩者都裝了，hook 在同一個工作階段也不會重複提示，但一份就夠了。
+
+```
+claude plugin uninstall memory-dreaming@memory-dreaming
+```
 
 ## 結構
 

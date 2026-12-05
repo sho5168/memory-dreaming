@@ -8,6 +8,8 @@
 - メモリの中身は文脈へ出さない（件数と種類だけ）
 - 状態: <設定フォルダ>/memory-dreaming/state.json（temp へ書いて os.replace）
 - 止める: <設定フォルダ>/memory-dreaming/settings.json に {"hooks": false}
+- 二重実行の防止: 単体版と同梱版（one-memory など）が両方入っていても、同じ (session_id, イベント) では
+  先に来た1つだけが動く（<設定フォルダ>/memory-dreaming/claims/ に印を置く）。印が作れないときは、そのまま動く
 """
 import json
 import os
@@ -25,6 +27,10 @@ THROTTLE_HOURS = 20
 MAX_TOPIC_FILES = 150          # これを超えるメモリは重い点検をせず、目次の上限だけ見る
 MAX_TOTAL_BYTES = 3 * 1024 * 1024
 MAX_CONTEXT_CHARS = 600
+CLAIM_WINDOW_SECONDS = 120     # この秒数より古い印は、二重実行ではなく別の起動（resume など）とみなす
+CLAIM_MAX_AGE_SECONDS = 2 * 24 * 3600  # これより古い印は掃除する
+CLAIM_SWEEP_THRESHOLD = 50     # 印の数がこれを超えたときだけ掃除する
+CLAIM_SWEEP_LIMIT = 500        # 掃除で見る最大件数
 
 
 def state_path():
@@ -71,6 +77,60 @@ def update_project_state(name, **fields):
 
 def hooks_enabled():
     return cm.read_settings(cm.dream_settings_path()).get('hooks') is not False
+
+
+def safe_session_id(value):
+    """session_id をファイル名に使える形にする（英数字・_・- だけ、最大100字）。使えなければ None。"""
+    if not isinstance(value, str):
+        return None
+    cleaned = re.sub(r'[^A-Za-z0-9_-]', '', value)[:100]
+    return cleaned or None
+
+
+def sweep_claims(claims_dir, now):
+    """古い印を消す（件数が多いときだけ・見る数に上限・失敗は無視）。"""
+    try:
+        names = os.listdir(str(claims_dir))
+        if len(names) <= CLAIM_SWEEP_THRESHOLD:
+            return
+        for name in names[:CLAIM_SWEEP_LIMIT]:
+            path = claims_dir / name
+            try:
+                if now - path.stat().st_mtime > CLAIM_MAX_AGE_SECONDS:
+                    path.unlink()
+            except OSError:
+                pass
+    except OSError:
+        pass
+
+
+def claim(event, kind, now=None):
+    """この (session_id, イベント) をまだ誰も処理していなければ True（印を置く）。
+    すでに印があれば False。session_id が無いときや、印の操作に失敗したときは True（止めない）。"""
+    sid = safe_session_id(event.get('session_id'))
+    if sid is None:
+        return True
+    now = time.time() if now is None else now
+    try:
+        claims_dir = cm.config_dir() / 'memory-dreaming' / 'claims'
+        claims_dir.mkdir(parents=True, exist_ok=True)
+        path = claims_dir / ('%s.%s' % (sid, kind))
+        try:
+            fd = os.open(str(path), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        except FileExistsError:
+            try:
+                age = now - path.stat().st_mtime
+            except OSError:
+                return True
+            if 0 <= age < CLAIM_WINDOW_SECONDS:
+                return False  # 同じ起動の二重実行
+            os.utime(str(path), None)  # 古い印: 同じ session_id の別の起動（resume など）。印を更新して動く
+            return True
+        os.close(fd)
+        sweep_claims(claims_dir, now)
+        return True
+    except OSError:
+        return True
 
 
 def read_event():
@@ -200,6 +260,8 @@ def emit(context):
 def session_start(event, now=None):
     if not hooks_enabled():
         return
+    if not claim(event, 'session-start'):
+        return
     found = locate(event)
     if found is None:
         return
@@ -236,6 +298,8 @@ def session_start(event, now=None):
 
 def session_end(event, now=None):
     if not hooks_enabled():
+        return
+    if not claim(event, 'session-end'):
         return
     found = locate(event)
     if found is None:

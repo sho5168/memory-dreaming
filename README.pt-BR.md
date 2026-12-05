@@ -87,7 +87,13 @@ Não é obrigatória. Use só se quiser a verificação e o plano prontos enquan
 
 ## Relação com o one-memory
 
-Se você quer uma pasta de memória completa (diário, registro de decisões, perfil e mais), use o [one-memory](https://github.com/sho5168/one-memory). A organização noturna dele fica dentro do próprio one-memory, então você não precisa deste plugin lá. Instale apenas um dos dois.
+Se você quer uma pasta de memória completa (diário, registro de decisões, perfil e mais), use o [one-memory](https://github.com/sho5168/one-memory). A organização noturna dele fica dentro do próprio one-memory.
+
+O one-memory e o personal-work-agent incluem este plugin (organizar a memória do Claude = `dream`, diferente do `dreaming` do one-memory, que organiza a pasta de memória). Se você usa qualquer um dos dois, desinstale o memory-dreaming avulso. Mesmo com ambos instalados, os hooks não avisam duas vezes na mesma sessão, mas uma cópia basta.
+
+```
+claude plugin uninstall memory-dreaming@memory-dreaming
+```
 
 ## Estrutura
 

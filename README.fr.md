@@ -87,7 +87,13 @@ Ce n’est pas obligatoire. À utiliser seulement si vous voulez que le contrôl
 
 ## Lien avec one-memory
 
-Si vous voulez un dossier de mémoire complet (journal, registre des décisions, profil, etc.), utilisez [one-memory](https://github.com/sho5168/one-memory). Son rangement nocturne est intégré à one-memory, donc ce plugin n'y est pas nécessaire. N'installez que l'un des deux.
+Si vous voulez un dossier de mémoire complet (journal, registre des décisions, profil, etc.), utilisez [one-memory](https://github.com/sho5168/one-memory). Son rangement nocturne est intégré à one-memory.
+
+one-memory et personal-work-agent incluent ce plugin (ranger la mémoire de Claude = `dream`, distinct du `dreaming` de one-memory, qui range le dossier de mémoire). Si vous utilisez l'un des deux, désinstallez le memory-dreaming autonome. Même si les deux sont installés, les hooks ne signalent pas deux fois dans la même session, mais une seule copie suffit.
+
+```
+claude plugin uninstall memory-dreaming@memory-dreaming
+```
 
 ## Structure
 
