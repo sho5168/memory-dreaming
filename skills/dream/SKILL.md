@@ -1,6 +1,6 @@
 ---
 name: dream
-description: Claude Code 自身のメモリ（~/.claude/projects/<project>/memory/ の MEMORY.md とトピックファイル）を整理する手順。「メモリを整理して」「記憶を掃除して」「メモリを点検して」と言われたとき、または定期実行から呼ばれたときに使う。点検 → 計画 → 承認 → 適用。適用の前に必ず控えを取り、ファイルは消さず archive/ へ移す。
+description: Claude Code 自身のメモリ（~/.claude/projects/ 以下のプロジェクトごとの memory フォルダの MEMORY.md とトピックファイル）を整理する手順。「メモリを整理して」「記憶を掃除して」「メモリを点検して」と言われたとき、または定期実行から呼ばれたときに使う。点検 → 計画 → 承認 → 適用。適用の前に必ず控えを取り、ファイルは消さず archive/ へ移す。
 ---
 
 # dream — Claude Code のメモリを安全に整える
