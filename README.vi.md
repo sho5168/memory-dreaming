@@ -87,7 +87,13 @@ Không bắt buộc. Chỉ dùng nếu bạn muốn kiểm tra và kế hoạch 
 
 ## Quan hệ với one-memory
 
-Nếu bạn muốn một thư mục bộ nhớ đầy đủ (nhật ký, nhật ký quyết định, hồ sơ, v.v.), hãy dùng [one-memory](https://github.com/sho5168/one-memory). Việc dọn dẹp ban đêm của nó nằm ngay trong one-memory, nên không cần plugin này. Chỉ cài một trong hai.
+Nếu bạn muốn một thư mục bộ nhớ đầy đủ (nhật ký, nhật ký quyết định, hồ sơ, v.v.), hãy dùng [one-memory](https://github.com/sho5168/one-memory). Việc dọn dẹp ban đêm của nó nằm ngay trong one-memory.
+
+one-memory và personal-work-agent đều đi kèm plugin này (dọn bộ nhớ của Claude = `dream`, khác với `dreaming` của one-memory vốn dọn thư mục bộ nhớ). Nếu bạn dùng một trong hai, hãy gỡ memory-dreaming cài riêng. Dù cài cả hai, hook cũng không nhắc hai lần trong cùng một phiên, nhưng một bản là đủ.
+
+```
+claude plugin uninstall memory-dreaming@memory-dreaming
+```
 
 ## Cấu trúc
 

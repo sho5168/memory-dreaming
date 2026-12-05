@@ -87,7 +87,13 @@ Not required. Use it only if you want the check and plan prepared while you slee
 
 ## Relation to one-memory
 
-If you want a full memory folder (diary, decision log, profile and more), use [one-memory](https://github.com/sho5168/one-memory). Its nightly tidy-up lives inside one-memory itself, so you do not need this plugin there. Install only one of the two.
+If you want a full memory folder (diary, decision log, profile and more), use [one-memory](https://github.com/sho5168/one-memory). Its nightly tidy-up lives inside one-memory itself.
+
+one-memory and personal-work-agent both bundle this plugin (tidying Claude's memory = `dream`, which is separate from one-memory's `dreaming` that tidies the memory folder). If you use either of them, uninstall the standalone memory-dreaming. The hooks do not nudge twice in the same session even if both are installed, but one copy is enough.
+
+```
+claude plugin uninstall memory-dreaming@memory-dreaming
+```
 
 ## Layout
 

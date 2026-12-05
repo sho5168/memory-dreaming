@@ -28,8 +28,12 @@ def hard(case):
 
 
 class HookCase(HomeCase):
+    sequence = 0
+
     def event(self, **extra):
-        data = {'cwd': '/work/demo', 'session_id': 's'}
+        # 呼ぶたびに別の session_id（同じ session_id は二重実行の防止で2回目が黙るため）
+        HookCase.sequence += 1
+        data = {'cwd': '/work/demo', 'session_id': 's%d' % HookCase.sequence}
         data.update(extra)
         return data
 
@@ -169,6 +173,81 @@ class SessionStart(HookCase):
             hard(self)
             os.remove(str(self.config / 'memory-dreaming' / 'state.json'))
             self.assertNotEqual(self.start(), '')
+
+
+class DoubleRunGuard(HookCase):
+    def claims(self):
+        d = self.config / 'memory-dreaming' / 'claims'
+        return sorted(p.name for p in d.iterdir()) if d.is_dir() else []
+
+    def test_second_run_of_same_session_is_silent(self):
+        broken(self)
+        event = self.event(session_id='abc-123')
+        self.assertNotEqual(self.start(event), '')
+        self.assertEqual(self.start(event), '')
+        self.assertEqual(self.claims(), ['abc-123.session-start'])
+
+    def test_different_session_still_works(self):
+        broken(self)
+        self.assertNotEqual(self.start(self.event(session_id='one')), '')
+        # 点検の間隔の制限を外して、別の session_id が動くことだけを見る
+        os.remove(str(self.config / 'memory-dreaming' / 'state.json'))
+        self.assertNotEqual(self.start(self.event(session_id='two')), '')
+
+    def test_missing_or_empty_session_id_skips_guard(self):
+        broken(self)
+        state = self.config / 'memory-dreaming' / 'state.json'
+        for sid in (None, '', '../'):
+            event = self.event()
+            event.pop('session_id')
+            if sid is not None:
+                event['session_id'] = sid
+            if state.exists():
+                os.remove(str(state))
+            with self.subTest(session_id=sid):
+                self.assertNotEqual(self.start(event), '')
+        self.assertEqual(self.claims(), [])
+
+    def test_session_id_is_sanitized(self):
+        broken(self)
+        self.start(self.event(session_id='../x/y z' + 'a' * 200))
+        names = self.claims()
+        self.assertEqual(len(names), 1)
+        self.assertRegex(names[0], r'^[A-Za-z0-9_-]{1,100}\.session-start$')
+
+    def test_session_end_is_guarded_separately(self):
+        event = self.event(session_id='end1')
+        self.run_hook(['session-end'], json.dumps(event))
+        first = self.state()['projects']['-work-demo']['last_session_end']
+        self.run_hook(['session-end'], json.dumps(event), now=None)
+        self.assertEqual(self.state()['projects']['-work-demo']['last_session_end'], first)
+        self.assertEqual(self.claims(), ['end1.session-end'])
+
+    def test_old_claim_from_another_launch_does_not_block(self):
+        broken(self)
+        event = self.event(session_id='resumed')
+        self.assertNotEqual(self.start(event), '')
+        claim = self.config / 'memory-dreaming' / 'claims' / 'resumed.session-start'
+        old = time.time() - 3600
+        os.utime(str(claim), (old, old))
+        os.remove(str(self.config / 'memory-dreaming' / 'state.json'))
+        self.assertNotEqual(self.start(event), '')
+
+    def test_old_claims_are_swept_when_many(self):
+        claims = self.config / 'memory-dreaming' / 'claims'
+        claims.mkdir(parents=True)
+        old = time.time() - 5 * 24 * 3600
+        for i in range(hook.CLAIM_SWEEP_THRESHOLD + 5):
+            p = claims / ('old%d.session-start' % i)
+            p.write_text('', encoding='utf-8')
+            os.utime(str(p), (old, old))
+        self.start(self.event(session_id='fresh'))
+        self.assertEqual(self.claims(), ['fresh.session-start'])
+
+    def test_claim_failure_falls_back_to_running(self):
+        broken(self)
+        with mock.patch.object(hook.os, 'open', side_effect=OSError('denied')):
+            self.assertNotEqual(self.start(self.event(session_id='x1')), '')
 
 
 class Robustness(HookCase):

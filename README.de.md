@@ -87,7 +87,13 @@ Nicht erforderlich. Nur nutzen, wenn Prüfung und Plan über Nacht vorbereitet w
 
 ## Verhältnis zu one-memory
 
-Wer einen vollständigen Gedächtnisordner (Tagebuch, Entscheidungsprotokoll, Profil und mehr) möchte, nutzt [one-memory](https://github.com/sho5168/one-memory). Dessen nächtliches Aufräumen steckt in one-memory selbst, dieses Plugin ist dort also nicht nötig. Installieren Sie nur eines von beiden.
+Wer einen vollständigen Gedächtnisordner (Tagebuch, Entscheidungsprotokoll, Profil und mehr) möchte, nutzt [one-memory](https://github.com/sho5168/one-memory). Dessen nächtliches Aufräumen steckt in one-memory selbst.
+
+one-memory und personal-work-agent enthalten dieses Plugin (Claudes Gedächtnis aufräumen = `dream`, getrennt vom `dreaming` von one-memory, das den Gedächtnisordner aufräumt). Wenn Sie eines der beiden nutzen, deinstallieren Sie das eigenständige memory-dreaming. Auch wenn beide installiert sind, weisen die Hooks in derselben Sitzung nicht doppelt hin, aber eine Kopie genügt.
+
+```
+claude plugin uninstall memory-dreaming@memory-dreaming
+```
 
 ## Aufbau
 

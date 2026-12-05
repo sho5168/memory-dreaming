@@ -87,7 +87,13 @@ Tidak wajib. Pakai hanya jika Anda ingin pemeriksaan dan rencana disiapkan saat 
 
 ## Hubungan dengan one-memory
 
-Jika Anda ingin folder memori lengkap (buku harian, log keputusan, profil, dan lainnya), gunakan [one-memory](https://github.com/sho5168/one-memory). Perapian malamnya ada di dalam one-memory sendiri, jadi plugin ini tidak diperlukan di sana. Pasang salah satu saja.
+Jika Anda ingin folder memori lengkap (buku harian, log keputusan, profil, dan lainnya), gunakan [one-memory](https://github.com/sho5168/one-memory). Perapian malamnya ada di dalam one-memory sendiri.
+
+one-memory dan personal-work-agent menyertakan plugin ini (merapikan memori Claude = `dream`, berbeda dari `dreaming` milik one-memory yang merapikan folder memori). Jika Anda memakai salah satunya, hapus memory-dreaming yang berdiri sendiri. Meski keduanya terpasang, hook tidak memberi tahu dua kali dalam sesi yang sama, tetapi satu salinan sudah cukup.
+
+```
+claude plugin uninstall memory-dreaming@memory-dreaming
+```
 
 ## Struktur
 

@@ -1,6 +1,6 @@
 # CLAUDE.md — memory-dreaming
 
-Claude Code 自身の組み込みメモリ（auto memory: `~/.claude/projects/<project>/memory/` の `MEMORY.md` とトピックファイル）を、安全に整える単体の Claude Code プラグイン。記憶フォルダ（one-memory など）を持たない人のためのもの。記憶フォルダの夜間整理は one-memory 側の仕事で、ここでは扱わない。この版の対象は Claude Code だけ（Gemini・Codex・クラウドのアプリは、あとの版）。
+Claude Code 自身の組み込みメモリ（auto memory: `~/.claude/projects/<project>/memory/` の `MEMORY.md` とトピックファイル）を、安全に整える単体の Claude Code プラグイン。単体でも公開する。記憶フォルダの夜間整理は one-memory の `dreaming` の仕事で、ここでは扱わない。one-memory と personal-work-agent は、このプラグインの `scripts/*.py` と `skills/dream/` の同期コピーを同梱する（one-memory の `tools/sync_memory_dreaming.py`。personal-work-agent へは one-memory 経由）。変更は必ずここで行い、そのあと同期する（同梱先を直接直さない）。設定と状態は `~/.claude/memory-dreaming/` を単体版と同梱版で共有する。この版の対象は Claude Code だけ（Gemini・Codex・クラウドのアプリは、あとの版）。
 
 ## ルール
 
