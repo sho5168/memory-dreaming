@@ -29,13 +29,13 @@ class PluginLayout(unittest.TestCase):
     def test_versions_agree_everywhere(self):
         for relative in ('.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.cursor-plugin/plugin.json',
                          '.antigravity-plugin/plugin.json'):
-            self.assertEqual(load(relative)['version'], '1.1.5', relative)
-        self.assertEqual(load('.claude-plugin/marketplace.json')['plugins'][0]['version'], '1.1.5')
+            self.assertEqual(load(relative)['version'], '1.1.6', relative)
+        self.assertEqual(load('.claude-plugin/marketplace.json')['plugins'][0]['version'], '1.1.6')
 
     def test_manifests_are_valid_and_named(self):
         data = load('.claude-plugin/plugin.json')
         self.assertEqual(data['name'], 'memory-dreaming')
-        self.assertEqual(data['version'], '1.1.5')
+        self.assertEqual(data['version'], '1.1.6')
         market = load('.claude-plugin/marketplace.json')
         self.assertEqual(market['name'], 'memory-dreaming')
         self.assertEqual([p['name'] for p in market['plugins']], ['memory-dreaming'])
@@ -70,6 +70,17 @@ class PluginLayout(unittest.TestCase):
         self.assertIsNotNone(m)
         self.assertIn('name: dream', m.group(1).splitlines())
         self.assertIn('description:', m.group(1))
+
+    def test_skill_description_has_no_angle_brackets_and_no_icon_key(self):
+        for path in sorted(ROOT.glob('skills/*/SKILL.md')):
+            with self.subTest(skill=path.parent.name):
+                m = re.match(r'---\n(.*?)\n---\n', path.read_text(encoding='utf-8'), re.S)
+                self.assertIsNotNone(m)
+                for line in m.group(1).splitlines():
+                    if line.startswith('description:'):
+                        self.assertNotIn('<', line)
+                        self.assertNotIn('>', line)
+        self.assertNotIn('icon', load('.claude-plugin/plugin.json'))
 
     def test_scripts_named_in_skill_exist(self):
         text = SKILL.read_text(encoding='utf-8')
