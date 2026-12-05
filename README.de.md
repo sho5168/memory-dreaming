@@ -3,13 +3,13 @@
 [![tests](https://github.com/sho5168/memory-dreaming/actions/workflows/ci.yml/badge.svg)](https://github.com/sho5168/memory-dreaming/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-[日本語](README.md) | [English](README.en.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
+[English](README.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
 **Ein Plugin, das den eigenen Speicher von Claude Code sicher aufräumt.** Es prüft mit Zahlen einen zu langen Index, defekte Links, Duplikate, Widersprüche und veraltete Einträge, legt eine Sicherung an und wendet nur die Änderungen an, die Sie freigeben. Nach der Installation prüft es automatisch und meldet sich nur, wenn es nötig ist.
 
 > Für alle ohne Gedächtnisordner (wie one-memory). Es betrifft nur den eingebauten Speicher, den Claude Code selbst schreibt (`~/.claude/projects/<project>/memory/`). Diese Version räumt nur den Speicher von Claude Code auf. Manifeste für Codex, Cursor und Antigravity liegen bei, damit man es dort installieren kann, aufgeräumt wird aber weiterhin nur der Speicher von Claude Code (Gemini und Cloud-Apps folgen in späteren Versionen).
 
-> Hinweis zur Übersetzung: Maßgeblich ist das japanische [README.md](README.md). Dies ist eine Übersetzung und kann hinterherhinken.
+> Hinweis zur Übersetzung: Maßgeblich ist das japanische [README.ja.md](README.ja.md). Dies ist eine Übersetzung und kann hinterherhinken.
 
 ## Was es tut
 

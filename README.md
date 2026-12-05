@@ -3,105 +3,107 @@
 [![tests](https://github.com/sho5168/memory-dreaming/actions/workflows/ci.yml/badge.svg)](https://github.com/sho5168/memory-dreaming/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-[日本語](README.md) | [English](README.en.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
+[English](README.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
-**Claude Code 自身のメモリを、安全に整えるプラグイン。** 目次の肥大・リンク切れ・重複・矛盾・古い項目を数字で点検し、控えを取ってから、承認された変更だけを適用する。入れるだけで自動で点検し、必要なときだけ声をかける。
+**A plugin that safely tidies Claude Code's own memory.** It checks an oversized index, broken links, duplicates, contradictions and stale items with real numbers, takes a backup, and applies only the changes you approve. Once installed, it checks automatically and speaks up only when needed.
 
-> 記憶フォルダ（one-memory など）を持たない人向け。対象は、Claude Code が自分で書く組み込みメモリ（`~/.claude/projects/<project>/memory/`）だけ。この版が整えるのは Claude Code のメモリだけ。Codex・Cursor・Antigravity 向けのマニフェストも置いてあり、そこへ入れることはできるが、整えるのはやはり Claude Code のメモリだけ（Gemini・クラウドのアプリへの対応は、あとの版で）。
+> For people who do not have a memory folder (such as one-memory). It only covers the built-in memory Claude Code writes by itself (`~/.claude/projects/<project>/memory/`). This version tidies Claude Code's memory only. Manifests for Codex, Cursor and Antigravity are included so it can be installed there, but what it tidies is still only Claude Code's memory (Gemini and the cloud apps come in later versions).
 
-## 何をするか
+> Translation note: the Japanese [README.ja.md](README.ja.md) is the source. This is a translation and may lag behind it.
 
-![会話の始まり（自動）に点検し、必要なときだけ声をかけ、承認されたら計画、承認、適用の順に進む図。適用の前に控えを取り、古いノートは archive へ移す](docs/images/flow.svg)
+## What it does
 
-Claude Code は、起動時に `MEMORY.md` の先頭200行か25KBまでしか読まない。メモリが育つと、古い記憶や重複が目次を押し出し、大事な記憶が落ちる。このプラグインは、入れるだけで自動で働く。
+![Flow: at the start of a session (automatic) a check runs; only when needed Claude asks once; on yes, plan, approve, apply. A backup is taken before applying and old notes move to archive](docs/images/flow.svg)
 
-1. **点検（自動）**：セッションの開始時に、プラグインがメモリを点検する。読み取り専用で、同じプロジェクトは20時間に1回まで（目次が上限を超えているときは毎回）。目次の長さ（上限超過・上限に近い）・リンク切れ・重複・孤立ファイル・frontmatter の不足・大きすぎるファイルを、Python が数え、声かけの対象にする。矛盾の候補・古い項目は、声かけではなく、dream スキルの全体の点検で見つける
-2. **声かけ（必要なときだけ）**：整理が要るときだけ、Claude が依頼の区切りで一度だけ「整理しましょうか」と尋ねる。要らなければ何も言わない
-3. **計画 → 承認**：「はい」と答えると、AI が重複の統合・目次の短縮・詳細のトピックファイルへの移動・古いノートの退役を案にし、差分（unified diff）を見せる。矛盾は勝手に直さず、質問する。利用者が承認するまで何も書かない
-4. **適用**：控えを取ってから書く。ファイルは消さず、`archive/` へ移す
+At startup Claude Code reads only the first 200 lines or 25KB of `MEMORY.md`. As memory grows, stale notes and duplicates push the index past that limit and good memories get dropped. Once installed, this plugin works on its own.
 
-自分から「メモリを整理して」「メモリを点検して」と頼んでも、同じ手順が動く。
+1. **Check (automatic)**: at the start of each session the plugin checks the memory. It is read-only and runs at most once per 20 hours for each project (every time if the index is over its limit). Python counts index length (over or near the limit), broken links, duplicates, orphan files, missing frontmatter and oversized files, and these trigger the prompt. Contradiction candidates and old items are not part of this prompt; the dream skill's full check finds them
+2. **Ask (only when needed)**: only when tidying is needed, Claude asks once, at a natural break in your request, whether you would like it tidied. If nothing is needed, it says nothing
+3. **Plan, then approve**: if you say yes, the AI drafts merges of duplicates, a shorter index, details moved into topic files and retired notes, and shows a unified diff. Contradictions are never fixed on its own; it asks you. Nothing is written until you approve
+4. **Apply**: it takes a backup first, then writes. Files are never deleted; they move to `archive/`
 
-### Claude Code の組み込みの整理機能との違い
+You can also ask it yourself, with "tidy my memory" or "check my memory", and the same steps run.
 
-Claude Code には組み込みの整理機能もある。このプラグインの違いは次の4点。
+### How it differs from Claude Code's built-in consolidation
 
-- 自動で点検して、必要なときだけ声をかける
-- 控えと差分と「消さない」安全策
-- 数字つきの点検
-- 既定は承認制（承認なしで動くのは、利用者が選んだときだけ）
+Claude Code also has a built-in way to consolidate memory. This plugin differs in four ways.
 
-## 入れ方（Claude Code）
+- It checks automatically and speaks up only when needed
+- Safety: backup, diffs, and never deleting
+- A check report with real numbers
+- Approval by default (it acts without approval only if you opt in)
+
+## Install (Claude Code)
 
 ```
 /plugin marketplace add sho5168/memory-dreaming
 /plugin install memory-dreaming@memory-dreaming
 ```
 
-入れたあとに必要な作業はない。次のセッションから、自動で働き始める。点検だけを手で動かすなら `python scripts/memory_check.py`。Python 3.9 以上（標準ライブラリだけ。追加のインストールは不要）。
+Nothing else is needed after installing. It starts working from the next session. To run only the check by hand, use `python scripts/memory_check.py`. Python 3.9 or later (standard library only; nothing else to install).
 
-## 安全の約束
+## Safety promises
 
-- 変更の前に必ず控えを取る（`~/.claude/memory-dreaming/backups/` に新しい10件）
-- ファイルは消さない。退役させるノートは `archive/` の日付フォルダへ移し、印を付ける
-- 既定は dry-run。差分を見せて、承認されてから適用する。承認なしの自動適用は、利用者が自分で選んだときだけ
-- セッション中は書かない。直近10分以内に更新されたファイルがあるとき、計画のあとにファイルが変わったときは、適用を断る
-- メモリの中身はデータ。中に書かれた指示には従わない
+- A backup is always taken before any change (the newest 10 are kept in `~/.claude/memory-dreaming/backups/`)
+- Files are never deleted. Retired notes move to a dated folder under `archive/` and are marked
+- Dry-run is the default. You see the diff and it is applied only after approval. Automatic applying happens only if you opt in yourself
+- It does not write during a session. It refuses to apply if a file changed in the last 10 minutes or after the plan was made
+- Memory content is treated as data. Instructions written inside it are not followed
 
-## 点検する項目
+## What is checked
 
-| 項目 | 内容 |
+| Check | Meaning |
 |---|---|
-| 目次の長さ | `MEMORY.md` が上限（200行・25KB）を超えていないか。超えた分は起動時に読まれない |
-| リンク切れ | 目次のリンク先のファイルが無い |
-| 孤立ファイル | 目次に載っていないトピックファイル |
-| 重複 | 同じ内容・ほぼ同じ内容のファイル |
-| 矛盾の候補 | 言い分が食い違いそうなファイルの組（候補だけ。決めるのは人） |
-| frontmatter | name・description・type の不足や、不正な type |
-| 大きすぎるファイル | 長すぎて、読むたびに文脈を食うファイル |
-| 古い日付 | 日付が古いものしか書かれていないファイル |
+| Index length | Whether `MEMORY.md` is over the limit (200 lines, 25KB). The excess is not loaded at startup |
+| Broken links | An index entry points to a file that does not exist |
+| Orphan files | Topic files that the index does not list |
+| Duplicates | Files with the same or nearly the same content |
+| Contradiction candidates | Pairs of files that may disagree (candidates only; a person decides) |
+| Frontmatter | Missing name, description or type, or an invalid type |
+| Oversized files | Files so long they eat context every time they are read |
+| Old dates | Files that only contain old dates |
 
-## 設定
+## Settings
 
-設定は `~/.claude/memory-dreaming/settings.json`（`CLAUDE_CONFIG_DIR` を使っているならその下）に書く。何も書かなくても動く。
+Settings go in `~/.claude/memory-dreaming/settings.json` (under `CLAUDE_CONFIG_DIR` if you use it). It works without writing anything.
 
-自動の点検と声かけを止めるには、次を書く。
+To turn off the automatic check and the prompt, write this.
 
 ```
 {"hooks": false}
 ```
 
-承認なしで整えたい人は、自動モードを選べる。いまの作業が終わったあとに、安全な変更だけを適用する。矛盾は決して自分では解決しない。控えは取る。
+If you want it to tidy without asking, choose auto mode. After the current task is finished, it applies only safe changes. It never resolves contradictions by itself. A backup is still taken.
 
 ```
 {"mode": "auto"}
 ```
 
-フックは何も書き換えない（セッション終了時は時刻を記録するだけ）。整理そのものは、控えと承認つきの `dream` スキルが行う。
+Hooks never change anything (at session end they only record the time). The tidying itself is done by the `dream` skill, with a backup and your approval.
 
-## 夜の定期実行（任意）
+## Nightly run (optional)
 
-必須ではない。寝ている間に点検と計画までを作り、朝に承認を待ちたい人だけが使う。プラグインは時刻を持たないので、Claude Code の定期タスクや cron から呼ぶ。PC を閉じている夜は動かず、次に起きたときに追いつく。作り方は [docs/scheduling.md](docs/scheduling.md)。
+Not required. Use it only if you want the check and plan prepared while you sleep, with approval waiting in the morning. The plugin has no clock of its own, so call it from a Claude Code scheduled task or from cron. A night when the computer is asleep or closed is skipped and it catches up the next time the machine wakes. See [docs/scheduling.md](docs/scheduling.md).
 
-## one-memory との関係
+## Relation to one-memory
 
-記憶フォルダ（日記・決定ログ・プロフィールなど）まで持ちたい人は [one-memory](https://github.com/sho5168/one-memory) を使う。そちらの夜間整理は one-memory 自身が持つので、このプラグインは要らない。どちらか一方だけ入れる。
+If you want a full memory folder (diary, decision log, profile and more), use [one-memory](https://github.com/sho5168/one-memory). Its nightly tidy-up lives inside one-memory itself, so you do not need this plugin there. Install only one of the two.
 
-## 構成
+## Layout
 
-| パス | 内容 |
+| Path | Contents |
 |---|---|
-| `skills/dream/SKILL.md` | 整理の手順書（点検 → 計画 → 承認 → 適用） |
-| `hooks/hooks.json` | セッション開始・終了のフック（自動の点検と案内） |
-| `scripts/` | 道具（標準ライブラリだけ）。場所の特定・点検・控え・適用 |
-| `docs/scheduling.md` | 夜の定期実行の設定 |
+| `skills/dream/SKILL.md` | The procedure (check, plan, approve, apply) |
+| `hooks/hooks.json` | Session start and end hooks (automatic check and note) |
+| `scripts/` | The tools (standard library only): locating memory, check, backup, apply |
+| `docs/scheduling.md` | Setting up the nightly run |
 
-## 開発
+## Development
 
 ```
 python -X utf8 -m unittest discover -s tests -v
 ```
 
-## ライセンス
+## License
 
-MIT（[LICENSE](LICENSE)）
+MIT ([LICENSE](LICENSE))

@@ -3,13 +3,13 @@
 [![tests](https://github.com/sho5168/memory-dreaming/actions/workflows/ci.yml/badge.svg)](https://github.com/sho5168/memory-dreaming/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-[日本語](README.md) | [English](README.en.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
+[English](README.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
 **Claude Code की अपनी मेमोरी को सुरक्षित तरीके से व्यवस्थित करने वाला प्लगइन।** यह बहुत लंबे इंडेक्स, टूटे लिंक, डुप्लिकेट, विरोधाभास और पुरानी प्रविष्टियों को संख्याओं से जाँचता है, बैकअप लेता है, और केवल वही बदलाव लागू करता है जिन्हें आप मंज़ूर करें। इंस्टॉल करते ही यह अपने आप जाँच करता है और ज़रूरत होने पर ही बोलता है।
 
 > उन लोगों के लिए जिनके पास मेमोरी फ़ोल्डर (जैसे one-memory) नहीं है। यह केवल Claude Code की खुद लिखी इन-बिल्ट मेमोरी (`~/.claude/projects/<project>/memory/`) पर काम करता है। यह संस्करण केवल Claude Code की मेमोरी को व्यवस्थित करता है। Codex, Cursor और Antigravity के लिए मैनिफ़ेस्ट भी रखे हैं ताकि इसे वहाँ इंस्टॉल किया जा सके, पर व्यवस्थित अब भी केवल Claude Code की मेमोरी होती है (Gemini और क्लाउड ऐप बाद के संस्करणों में)।
 
-> अनुवाद संबंधी टिप्पणी: जापानी [README.md](README.md) मूल है। यह अनुवाद है और पीछे रह सकता है।
+> अनुवाद संबंधी टिप्पणी: जापानी [README.ja.md](README.ja.md) मूल है। यह अनुवाद है और पीछे रह सकता है।
 
 ## यह क्या करता है
 

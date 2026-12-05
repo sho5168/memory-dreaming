@@ -3,13 +3,13 @@
 [![tests](https://github.com/sho5168/memory-dreaming/actions/workflows/ci.yml/badge.svg)](https://github.com/sho5168/memory-dreaming/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-[日本語](README.md) | [English](README.en.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
+[English](README.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
 **Um plugin que organiza com segurança a memória própria do Claude Code.** Verifica com números um índice grande demais, links quebrados, duplicatas, contradições e itens antigos, faz um backup e aplica só as mudanças que você aprovar. Depois de instalado, verifica automaticamente e só avisa quando necessário.
 
 > Para quem não tem uma pasta de memória (como o one-memory). Cobre apenas a memória embutida que o próprio Claude Code escreve (`~/.claude/projects/<project>/memory/`). Esta versão organiza apenas a memória do Claude Code. Há manifestos para Codex, Cursor e Antigravity, para que possa ser instalada lá, mas o que ela organiza continua sendo só a memória do Claude Code (Gemini e os apps na nuvem ficam para versões futuras).
 
-> Nota de tradução: o [README.md](README.md) em japonês é o original. Esta é uma tradução e pode estar atrasada.
+> Nota de tradução: o [README.ja.md](README.ja.md) em japonês é o original. Esta é uma tradução e pode estar atrasada.
 
 ## O que faz
 
