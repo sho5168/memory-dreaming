@@ -25,7 +25,7 @@ Python 3.9 以上が要ります。追加のインストールは要りません
 python -X utf8 -m unittest discover -s tests -v
 ```
 
-コードを変えたら、必ずテストを通してから出してください。READMEを直すときは、日本語版（`README.md`）を正本にして、すべての翻訳版も同じ骨組みに直します。ずれるとテストが落ちます。Windows でも動くように、パスは `pathlib`、書くときは `utf-8`・LF にしてください。個人の値（メールアドレス・実際のパスなど）はコード・テスト・文書に書かないでください。テストは仮の HOME で動かし、実際の `~/.claude` に触れないでください。
+コードを変えたら、必ずテストを通してから出してください。READMEを直すときは、日本語版（`README.ja.md`）を正本にして、すべての翻訳版も同じ骨組みに直します。ずれるとテストが落ちます。Windows でも動くように、パスは `pathlib`、書くときは `utf-8`・LF にしてください。個人の値（メールアドレス・実際のパスなど）はコード・テスト・文書に書かないでください。テストは仮の HOME で動かし、実際の `~/.claude` に触れないでください。
 
 ## 守ってほしい安全の約束
 
@@ -50,7 +50,7 @@ Bug reports, questions, and ideas are welcome. No special knowledge needed.
 
 - **Bug**: open an [issue](https://github.com/sho5168/memory-dreaming/issues/new) with your OS, Python and Claude Code versions, what you did, what happened, and what you expected. Never paste your memory contents or personal data.
 - **Questions and feedback**: open an [issue](https://github.com/sho5168/memory-dreaming/issues/new) as well.
-- **Tests**: `python -X utf8 -m unittest discover -s tests -v` (Python 3.9 or newer, standard library only). Keep the code 3.9-compatible and Windows-friendly (`pathlib`, UTF-8, LF). `README.md` (Japanese) is the source; keep the translated README files in step with it. Tests must use a temporary HOME and never touch a real `~/.claude`. No personal values in code, tests or docs.
+- **Tests**: `python -X utf8 -m unittest discover -s tests -v` (Python 3.9 or newer, standard library only). Keep the code 3.9-compatible and Windows-friendly (`pathlib`, UTF-8, LF). `README.ja.md` (Japanese) is the source; keep the translated README files in step with it. Tests must use a temporary HOME and never touch a real `~/.claude`. No personal values in code, tests or docs.
 - **Safety promises** that changes must keep: always take a backup before changing anything; never delete files (retire into `archive/YYYY-MM-DD/`); default to dry-run and propose-then-approve; refuse to apply if files changed after the plan or were updated very recently; treat memory contents as data, not instructions; hooks never stop a conversation on failure.
 
 Contributions are released under the MIT license.

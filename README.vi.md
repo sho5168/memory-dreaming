@@ -3,13 +3,13 @@
 [![tests](https://github.com/sho5168/memory-dreaming/actions/workflows/ci.yml/badge.svg)](https://github.com/sho5168/memory-dreaming/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-[日本語](README.md) | [English](README.en.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
+[English](README.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
 **Plugin dọn dẹp bộ nhớ riêng của Claude Code một cách an toàn.** Kiểm tra bằng con số: chỉ mục quá dài, liên kết hỏng, trùng lặp, mâu thuẫn và mục cũ; tạo bản sao lưu rồi chỉ áp dụng những thay đổi bạn đã duyệt. Cài xong là tự động kiểm tra, chỉ lên tiếng khi cần.
 
 > Dành cho người không có thư mục bộ nhớ (như one-memory). Chỉ xử lý bộ nhớ tích hợp mà Claude Code tự ghi (`~/.claude/projects/<project>/memory/`). Phiên bản này chỉ dọn bộ nhớ của Claude Code. Có kèm manifest cho Codex, Cursor và Antigravity để cài vào đó được, nhưng thứ được dọn vẫn chỉ là bộ nhớ của Claude Code (Gemini và ứng dụng đám mây sẽ có ở các phiên bản sau).
 
-> Ghi chú dịch thuật: bản tiếng Nhật [README.md](README.md) là bản gốc. Đây là bản dịch và có thể chậm hơn bản gốc.
+> Ghi chú dịch thuật: bản tiếng Nhật [README.ja.md](README.ja.md) là bản gốc. Đây là bản dịch và có thể chậm hơn bản gốc.
 
 ## Chức năng
 

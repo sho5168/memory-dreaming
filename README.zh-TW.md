@@ -3,13 +3,13 @@
 [![tests](https://github.com/sho5168/memory-dreaming/actions/workflows/ci.yml/badge.svg)](https://github.com/sho5168/memory-dreaming/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-[日本語](README.md) | [English](README.en.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
+[English](README.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
 **安全地整理 Claude Code 內建記憶的外掛。** 以數字檢查索引過長、連結失效、重複、矛盾與過時的項目，先做備份，只套用你核准的修改。 安裝後會自動檢查，只在需要時才出聲提醒。
 
 > 適用於沒有記憶資料夾（如 one-memory）的使用者。只處理 Claude Code 自己寫入的內建記憶（`~/.claude/projects/<project>/memory/`）。此版本只整理 Claude Code 的記憶。也附帶了面向 Codex、Cursor、Antigravity 的清單，可以安裝到那裡，但整理的對象仍然只是 Claude Code 的記憶（Gemini 與雲端應用程式將於之後的版本支援）。
 
-> 翻譯說明：以日文版 [README.md](README.md) 為準。本文為譯文，可能落後於原文。
+> 翻譯說明：以日文版 [README.ja.md](README.ja.md) 為準。本文為譯文，可能落後於原文。
 
 ## 功能
 

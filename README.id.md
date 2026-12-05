@@ -3,13 +3,13 @@
 [![tests](https://github.com/sho5168/memory-dreaming/actions/workflows/ci.yml/badge.svg)](https://github.com/sho5168/memory-dreaming/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-[日本語](README.md) | [English](README.en.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
+[English](README.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
 **Plugin yang merapikan memori bawaan Claude Code dengan aman.** Memeriksa dengan angka indeks yang terlalu panjang, tautan rusak, duplikat, kontradiksi, dan item lama, membuat cadangan, lalu hanya menerapkan perubahan yang Anda setujui. Setelah dipasang, ia memeriksa otomatis dan hanya bersuara saat perlu.
 
 > Untuk orang yang tidak punya folder memori (seperti one-memory). Hanya mencakup memori bawaan yang ditulis Claude Code sendiri (`~/.claude/projects/<project>/memory/`). Versi ini hanya merapikan memori Claude Code. Manifes untuk Codex, Cursor, dan Antigravity disertakan agar bisa dipasang di sana, tetapi yang dirapikan tetap hanya memori Claude Code (Gemini dan aplikasi cloud menyusul di versi berikutnya).
 
-> Catatan terjemahan: [README.md](README.md) berbahasa Jepang adalah sumber utamanya. Ini adalah terjemahan dan bisa tertinggal.
+> Catatan terjemahan: [README.ja.md](README.ja.md) berbahasa Jepang adalah sumber utamanya. Ini adalah terjemahan dan bisa tertinggal.
 
 ## Fungsinya
 
