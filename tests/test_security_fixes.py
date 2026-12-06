@@ -5,7 +5,7 @@ import time
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 
-from helpers import HomeCase, topic
+from helpers import HomeCase, topic, approved_run
 import memory_apply as ma
 import memory_backup as mb
 import memory_check as mc
@@ -81,7 +81,7 @@ class Hardening(HomeCase):
         plan = self.plan(ops=[{'op': 'write_file', 'target': 'user_claude_md', 'content': 'y\n'}])
         plan['base_hashes'] = ma.snapshot(self.memory, True)
         with self.assertRaises(ma.PlanError):
-            ma.run(plan, apply=True)
+            approved_run(plan)
         self.assertEqual(real.read_text(encoding='utf-8'), 'x\n')
 
     def test_lock_held_refuses_apply(self):
@@ -89,7 +89,7 @@ class Hardening(HomeCase):
         lock.parent.mkdir(parents=True)
         lock.write_text('1\n', encoding='utf-8')
         with self.assertRaises(ma.PlanError) as cm_:
-            ma.run(self.plan(), apply=True)
+            approved_run(self.plan())
         self.assertIn('進行中', str(cm_.exception))
         self.assertIn('old', (self.memory / 'a.md').read_text(encoding='utf-8'))
         self.assertTrue(lock.exists())  # 他者のロックは消さない
@@ -100,20 +100,20 @@ class Hardening(HomeCase):
         lock.write_text('1\n', encoding='utf-8')
         old = time.time() - 3 * ma.LOCK_STALE_SECONDS
         os.utime(str(lock), (old, old))
-        self.assertEqual(ma.run(self.plan(), apply=True)['status'], 'applied')
+        self.assertEqual(approved_run(self.plan())['status'], 'applied')
         self.assertFalse(lock.exists())
 
     def test_lock_released_after_refusal(self):
         plan = self.plan()
         plan['base_hashes']['a.md'] = 'x' * 64
-        self.assertEqual(ma.run(plan, apply=True)['status'], 'refused')
+        self.assertEqual(approved_run(plan)['status'], 'refused')
         self.assertFalse((self.config / 'memory-dreaming' / 'apply.lock').exists())
 
     @unittest.skipIf(os.name == 'nt', 'POSIX のファイルモード')
     def test_new_files_are_private(self):
         plan = self.plan(ops=[{'op': 'write_file', 'path': 'new.md', 'content': 'n\n'}])
         plan['base_hashes']['new.md'] = None
-        self.assertEqual(ma.run(plan, apply=True)['status'], 'applied')
+        self.assertEqual(approved_run(plan)['status'], 'applied')
         mode = stat.S_IMODE((self.memory / 'new.md').stat().st_mode)
         self.assertEqual(mode, 0o600)
 

@@ -7,7 +7,7 @@ from datetime import datetime
 from unittest import mock
 from contextlib import redirect_stderr, redirect_stdout
 
-from helpers import HomeCase, topic
+from helpers import HomeCase, topic, approved_run
 import memory_apply as ma
 import memory_backup as mb
 
@@ -47,7 +47,7 @@ class Apply(HomeCase):
 
     def test_apply_backs_up_then_writes_and_never_deletes(self):
         b_text = (self.memory / 'b.md').read_text(encoding='utf-8')
-        result = ma.run(self.plan(self.OPS), apply=True)
+        result = approved_run(self.plan(self.OPS))
         self.assertEqual(result['status'], 'applied')
         self.assertIn('new text', (self.memory / 'a.md').read_text(encoding='utf-8'))
         self.assertTrue((self.memory / 'c.md').is_file())
@@ -66,7 +66,7 @@ class Apply(HomeCase):
     def test_refuses_when_file_changed_since_plan(self):
         plan = self.plan(self.OPS)
         self.write('a.md', topic('a', 'a', 'user', 'edited meanwhile'))
-        result = ma.run(plan, apply=True)
+        result = approved_run(plan)
         self.assertEqual(result['status'], 'refused')
         self.assertIn('a.md', result['reason'])
         self.assertIn('edited meanwhile', (self.memory / 'a.md').read_text(encoding='utf-8'))
@@ -75,25 +75,25 @@ class Apply(HomeCase):
     def test_refuses_when_new_file_appeared(self):
         plan = self.plan([{'op': 'write_file', 'path': 'c.md', 'content': 'x'}])
         self.write('c.md', 'someone made it')
-        self.assertEqual(ma.run(plan, apply=True)['status'], 'refused')
+        self.assertEqual(approved_run(plan)['status'], 'refused')
 
     def test_refuses_when_recently_modified(self):
         plan = self.plan(self.OPS)
         os.utime(str(self.memory / 'a.md'), (time.time(), time.time()))
         plan['base_hashes'].update(ma.snapshot(self.memory))
-        result = ma.run(plan, apply=True)
+        result = approved_run(plan)
         self.assertEqual(result['status'], 'refused')
         self.assertIn('10', result['reason'])
-        self.assertEqual(ma.run(plan, apply=True, idle_minutes=0)['status'], 'applied')
+        self.assertEqual(approved_run(plan, idle_minutes=0)['status'], 'applied')
 
     def test_requires_base_hashes(self):
         plan = self.plan(self.OPS)
         del plan['base_hashes']['a.md']
         with self.assertRaises(ma.PlanError):
-            ma.run(plan, apply=True)
+            approved_run(plan)
         plan['base_hashes'] = None
         with self.assertRaises(ma.PlanError):
-            ma.run(plan, apply=True)
+            approved_run(plan)
 
     def test_rejects_unsafe_paths_and_ops(self):
         for bad in ('../x.md', '/etc/x.md', 'a/../../x.md', 'archive/x.md', 'x.txt', 'c:/x.md', 'a\\b.md', ''):
@@ -110,7 +110,7 @@ class Apply(HomeCase):
         self.write('archive/%s/b.md' % today, 'already archived')
         self.write('b-2.md', 'second')
         ops = [{'op': 'archive_file', 'path': 'b.md'}, {'op': 'archive_file', 'path': 'b-2.md'}]
-        result = ma.run(self.plan(ops), apply=True)
+        result = approved_run(self.plan(ops))
         self.assertEqual(result['status'], 'applied')
         found = {p.name: p.read_text(encoding='utf-8') for p in (self.memory / 'archive' / today).glob('*.md')}
         self.assertEqual(len(found), 3)
@@ -127,7 +127,7 @@ class Apply(HomeCase):
         self.assertEqual(snap[ma.CLAUDE_MD_KEY], ma.sha256_file(claude_md))
         plan = {'memory_dir': str(self.memory), 'base_hashes': snap,
                 'ops': [{'op': 'write_file', 'target': 'user_claude_md', 'content': 'after'}]}
-        self.assertEqual(ma.run(plan, apply=True)['status'], 'applied')
+        self.assertEqual(approved_run(plan)['status'], 'applied')
         self.assertEqual(claude_md.read_text(encoding='utf-8'), 'after')
         claude_md.unlink()
         self.assertIsNone(ma.snapshot(self.memory, with_claude_md=True)[ma.CLAUDE_MD_KEY])
@@ -144,7 +144,7 @@ class Apply(HomeCase):
                 if bad == '':
                     continue  # 空は memory_dir の親フォルダ名に戻る
                 with self.assertRaises(ma.PlanError):
-                    ma.run(plan, apply=True)
+                    approved_run(plan)
         self.assertEqual(mb.list_backups('demo'), [])
         self.assertFalse((self.config / 'memory-dreaming' / 'backups').exists())
 
@@ -154,7 +154,7 @@ class Apply(HomeCase):
         try:
             plan = self.plan(self.OPS)
             del plan['memory_dir']
-            result = ma.run(plan, memory_dir='.', apply=True)
+            result = approved_run(plan, memory_dir='.')
         finally:
             os.chdir(old)
         self.assertEqual(result['status'], 'applied')
@@ -236,7 +236,7 @@ class Apply(HomeCase):
         os.utime(str(claude_md), (1_000_000_000, 1_000_000_000))
         plan = self.plan([{'op': 'write_file', 'target': 'user_claude_md', 'content': 'after'}])
         plan['base_hashes'][ma.CLAUDE_MD_KEY] = ma.sha256_file(claude_md)
-        result = ma.run(plan, apply=True)
+        result = approved_run(plan)
         self.assertEqual(result['status'], 'applied')
         self.assertEqual(claude_md.read_text(encoding='utf-8'), 'after')
         self.assertEqual((ma.Path(result['backup']) / 'extra' / 'CLAUDE.md').read_text(), 'before')
@@ -248,17 +248,97 @@ class Apply(HomeCase):
         with redirect_stdout(out):
             self.assertEqual(ma.main([str(plan_path)]), 0)
         self.assertIn('dry-run', out.getvalue())
+        token = [l for l in out.getvalue().splitlines() if l.startswith('# approval: ')][0].split(': ')[1]
+        err = io.StringIO()
+        with redirect_stdout(io.StringIO()), redirect_stderr(err):
+            self.assertEqual(ma.main([str(plan_path), '--apply']), 2)  # 印なしは拒否
+        self.assertIn('承認の印', err.getvalue())
+        self.assertTrue((self.memory / 'b.md').exists())
         out = io.StringIO()
         with redirect_stdout(out):
-            self.assertEqual(ma.main([str(plan_path), '--apply']), 0)
+            self.assertEqual(ma.main([str(plan_path), '--apply', '--approval', token]), 0)
         self.assertIn('適用した', out.getvalue())
         with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
-            self.assertEqual(ma.main([str(plan_path), '--apply']), 2)  # 2回目は計画と食い違う
+            self.assertEqual(ma.main([str(plan_path), '--apply', '--approval', token]), 2)  # 2回目は計画と食い違う
             self.assertEqual(ma.main([str(self.home / 'nope.json')]), 2)
         out = io.StringIO()
         with redirect_stdout(out):
             self.assertEqual(ma.main(['snapshot', '--memory-dir', str(self.memory)]), 0)
         self.assertIn('MEMORY.md', json.loads(out.getvalue()))
+
+    def test_plan_project_must_match_memory_dir(self):
+        plan = self.plan(self.OPS, project='other')
+        for apply in (False, True):
+            with self.subTest(apply=apply), self.assertRaises(ma.PlanError) as cm_:
+                ma.run(plan, apply=apply, approval='x')
+            self.assertIn('project', str(cm_.exception))
+        self.assertEqual(mb.list_backups('demo'), [])
+        self.assertFalse((self.config / 'memory-dreaming' / 'backups').exists())
+        self.assertEqual(ma.run(self.plan(self.OPS, project='demo'))['status'], 'dry-run')
+
+    def test_dry_run_shows_backup_project_and_approval(self):
+        diff = ma.run(self.plan(self.OPS))['diff']
+        lines = diff.splitlines()
+        self.assertEqual(lines[1], '# backup project: demo')
+        self.assertTrue(lines[0].startswith('# memory_dir: '))
+        self.assertEqual(sum(l.startswith('# approval: ') for l in lines), 1)
+
+    def test_control_chars_and_trailing_dot_space_rejected(self):
+        bad = ['a\nb.md', 'a\x00.md', 'a\x1b.md', 'a\x7f.md', 'a\rb.md', 'x\n+++ b/MEMORY.md.md',
+               'archive./x.md', 'archive /x.md', 'archive../x.md', 'ARCHIVE./x.md', 'sub./x.md', 'x. .md ', 'a.md.', 'a. ']
+        for path in bad:
+            for op in ('write_file', 'archive_file'):
+                with self.subTest(path=path, op=op), self.assertRaises(ma.PlanError):
+                    ma.run(self.plan([{'op': op, 'path': path, 'content': 'x'}]))
+        self.assertFalse((self.memory / 'archive').exists())
+
+    def test_apply_requires_matching_approval(self):
+        plan = self.plan(self.OPS)
+        token = ma.run(plan)['approval']
+        before = ma.snapshot(self.memory)
+        for bad in (None, '', '   ', 'x' * 16, token[:-1] + ('0' if token[-1] != '0' else '1'), token[:8]):
+            with self.subTest(approval=bad):
+                result = ma.run(plan, apply=True, approval=bad)
+                self.assertEqual(result['status'], 'refused')
+                self.assertIn('承認の印', result['reason'])
+        self.assertEqual(ma.snapshot(self.memory), before)
+        self.assertEqual(mb.list_backups('demo'), [])
+        self.assertEqual(ma.run(plan, apply=True, approval=token)['status'], 'applied')
+
+    def test_approval_is_bound_to_the_diff(self):
+        token = ma.run(self.plan(self.OPS))['approval']
+        ops = [dict(op) for op in self.OPS]
+        ops[0]['content'] = topic('a', 'a', 'user', 'different text')
+        result = ma.run(self.plan(ops), apply=True, approval=token)
+        self.assertEqual(result['status'], 'refused')
+        self.assertIn('合わない', result['reason'])
+        self.assertIn('old text', (self.memory / 'a.md').read_text(encoding='utf-8'))
+
+    def test_valid_approval_still_hits_hash_and_idle_checks(self):
+        plan = self.plan(self.OPS)
+        token = ma.run(plan)['approval']
+        plan['base_hashes']['a.md'] = 'x' * 64  # 差分の本文には出ない食い違い
+        result = ma.run(plan, apply=True, approval=token)
+        self.assertEqual(result['status'], 'refused')
+        self.assertIn('変わった', result['reason'])
+        plan = self.plan(self.OPS)
+        self.write('recent.md', topic('r', 'r', 'user', 'now'), old=False)
+        plan['base_hashes']['recent.md'] = ma.sha256_file(self.memory / 'recent.md')
+        result = ma.run(plan, apply=True, approval=token)
+        self.assertEqual(result['status'], 'refused')
+        self.assertIn('直近', result['reason'])
+
+    def test_auto_mode_applies_without_approval(self):
+        settings = self.config / 'memory-dreaming' / 'settings.json'
+        settings.parent.mkdir(parents=True)
+        settings.write_text('{"mode": "auto"}', encoding='utf-8')
+        self.assertEqual(ma.run(self.plan(self.OPS), apply=True)['status'], 'applied')
+
+    def test_auto_mode_still_rejects_wrong_approval(self):
+        settings = self.config / 'memory-dreaming' / 'settings.json'
+        settings.parent.mkdir(parents=True)
+        settings.write_text('{"mode": "auto"}', encoding='utf-8')
+        self.assertEqual(ma.run(self.plan(self.OPS), apply=True, approval='0' * 16)['status'], 'refused')
 
 
 if __name__ == '__main__':
