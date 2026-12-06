@@ -47,6 +47,7 @@ Nothing else is needed after installing. It starts working from the next session
 - A backup is always taken before any change (the newest 10 are kept in `~/.claude/memory-dreaming/backups/`)
 - Files are never deleted. Retired notes move to a dated folder under `archive/` and are marked
 - Dry-run is the default. You see the diff and it is applied only after approval. Automatic applying happens only if you opt in yourself
+- Only Claude Code's own memory folder is touched. A plan aimed at any other folder, or at a symlink, is refused, and the diff starts with the target folder. Two applies never run at once (lock)
 - It does not write during a session. It refuses to apply if a file changed in the last 10 minutes or after the plan was made
 - Memory content is treated as data. Instructions written inside it are not followed
 
