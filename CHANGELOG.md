@@ -2,6 +2,11 @@
 
 版ごとに、新しいものを上に書きます。どの版にも「既存ユーザーへの影響」の行を必ず付けます（`なし` / `自動で移行` / `操作が必要（…手順…）` のどれか）。点検は `tests/test_changelog.py` が行います。
 
+## 1.6.0
+
+- 書き出しの仕組みをやめた。このリポジトリは personal-work-agent から書き出した生成物ではなく、独立した単体のリポジトリになり、ここで直接直す。`EXPORTED_FROM.json` と `tests/test_exported_from_pwa.py` を外し、`CLAUDE.md`・`CONTRIBUTING.md` の「正本は personal-work-agent・ここでは直さない」の記述を改めた。one-memory と personal-work-agent は似たスクリプトを自分の写しとして同梱していて、写しは別々に保守する（書き出しの仕組みは開発用で、利用者の動きは変わらない）
+- 既存ユーザーへの影響: なし
+
 ## 1.5.0
 
 - Codex のメモリ（`$CODEX_HOME` か `~/.codex` の下の `memories/`、無ければ `memories_v2/`）も整える対象にした。ホストごとの違いは `scripts/claude_memory.py` の `projects()`（`host` 欄）に集め、点検・控え・適用・承認の印は Claude Code と同じ仕組み。Codex のメモリは Codex が作る生成物なので、読むだけが基本。`rollout_summaries/`・`skills/`・`raw_memories.md`・`memory_summary.md` は触らない。frontmatter・目次の上限は当てない。適用は `auto` モードでも承認の印が毎回要る。控えは `backups/codex/`。`{"codex": false}`（`~/.claude/memory-dreaming/settings.json`）で対象から外せる。`memory_hook.py` の `session_start(event, host=)` が入口ごとのメモリを点検できるようにした（Codex 用の登録は personal-work-agent・one-memory の `hook.py` 側。単体のフックは Claude Code のまま）。Codex のメモリがある人は、点検の一覧に `codex` が増える
