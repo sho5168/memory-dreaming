@@ -4,7 +4,7 @@
 
 プラグインは時刻を持たない。夜に動かしたいときは、Claude Code の定期実行の仕組みか、OS のスケジューラ（cron・launchd・Windows のタスクスケジューラなど）から、`dream` の手順書を呼ぶ。
 
-> この版は **Claude Code だけ**が対象。Gemini CLI・Codex・クラウドのアプリなどへの対応は、あとの版で考える。
+> 対象は **Claude Code と Codex のメモリ**。Antigravity の Knowledge・クラウドのアプリなどへの対応は、あとの版で考える。
 
 ## 起こす内容
 
