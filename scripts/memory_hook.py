@@ -1,6 +1,7 @@
 """フックから呼ばれる入口（標準ライブラリだけ）。どの失敗でも黙って終わり、会話を止めない（終了コードは常に 0）。
 
     memory_hook.py session-start   セッション開始: 読み取り専用の点検をして、必要なときだけ短い案内を文脈に足す
+                                   --conductor を付けると、毎回、短い指揮の文（conductor.hook_text()）を先頭に足す（単体版の hooks.json だけが付ける）
     memory_hook.py session-end     セッション終了: 終了時刻を状態ファイルに記録するだけ
 
 - 入力は標準入力の JSON（cwd・session_id・transcript_path など）。壊れていれば何もしない
@@ -283,14 +284,41 @@ def emit(context):
     sys.stdout.write('\n')
 
 
-def session_start(event, now=None, host='claude-code'):
+def conductor_text():
+    """単体版のフックが毎回渡す、短い指揮の文。読めなければ空。"""
+    try:
+        import conductor
+        return conductor.hook_text()
+    except Exception:
+        return ''
+
+
+def session_start(event, now=None, host='claude-code', conductor=False):
+    """conductor=True（単体版の hooks.json の --conductor）のときだけ、点検の案内の前に指揮の文を毎回足す。
+    同梱版（one-memory・personal-work-agent）は conductor を付けない（指揮は各自の入口が渡す）。"""
     if not hooks_enabled():
         return
     found = locate_for(event, host)
     if found is None:
+        if conductor and claim(event, 'session-start' if host in (None, 'claude-code') else 'session-start-' + host):
+            text = conductor_text()
+            if text:
+                emit(text)
         return
     if not claim(event, 'session-start' if host in (None, 'claude-code') else 'session-start-' + host):
         return
+    nudge = nudge_context(found, now)
+    if conductor:
+        text = conductor_text()
+        parts = [part for part in (text, nudge) if part]
+        if parts:
+            emit('\n\n'.join(parts))
+    elif nudge:
+        emit(nudge)
+
+
+def nudge_context(found, now=None):
+    """点検して、案内が要るときだけその文（要らなければ None）。読み取り専用（状態ファイルの last_check だけ更新）。"""
     now = time.time() if now is None else now
     name, memory_dir = found['name'], found['memory_dir']
     lines, nbytes, count, total = quick_scan(memory_dir)
@@ -301,7 +329,7 @@ def session_start(event, now=None, host='claude-code'):
     pend = pending_path(name)
     pending = pend.name if pend.is_file() else None
     if recent_check and not hard and not pending:
-        return
+        return None
     items, notify, evaluated = [], False, False
     if count > MAX_TOPIC_FILES or total > MAX_TOTAL_BYTES:
         # 大きすぎるメモリは、重い点検を避けて目次の上限だけ見る
@@ -319,7 +347,8 @@ def session_start(event, now=None, host='claude-code'):
         except OSError:
             pass
     if notify or pending:
-        emit(build_context(items, cm.dream_mode(), pending, cm.host_of(found)))
+        return build_context(items, cm.dream_mode(), pending, cm.host_of(found))
+    return None
 
 
 def session_end(event, now=None):
@@ -340,7 +369,7 @@ def main(argv=None):
         if event is None or not argv:
             return 0
         if argv[0] == 'session-start':
-            session_start(event)
+            session_start(event, conductor='--conductor' in argv[1:])
         elif argv[0] == 'session-end':
             session_end(event)
     except BaseException:  # フックは会話を止めない

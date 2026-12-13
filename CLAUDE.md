@@ -2,7 +2,7 @@
 
 Claude Code 自身の組み込みメモリ（auto memory: `~/.claude/projects/<project>/memory/` の `MEMORY.md` とトピックファイル）を、安全に整える単体の Claude Code プラグイン。単体でも公開する。記憶フォルダの夜間整理は one-memory の `dreaming` の仕事で、ここでは扱わない。one-memory と personal-work-agent は、このプラグインの `scripts/*.py` と `skills/dream/` を同梱する。設定と状態は `~/.claude/memory-dreaming/` を単体版と同梱版で共有する。
 
-**独立したリポジトリ**: ここで直接直す（書き出しの仕組みは無い）。[one-memory](https://github.com/sho5168/one-memory) と [personal-work-agent](https://github.com/sho5168/personal-work-agent) も、このプラグインの `scripts/*.py` と `skills/dream/` に似た写しを同梱するが、写しは別々に保守する（どれかを直したら、ほかにも必要かをそのつど確かめる）。この版の対象は Claude Code だけ（Gemini・Codex・クラウドのアプリは、あとの版）。
+**独立したリポジトリ**: ここで直接直す（書き出しの仕組みは無い）。[one-memory](https://github.com/sho5168/one-memory) と [personal-work-agent](https://github.com/sho5168/personal-work-agent) も、このプラグインの `scripts/*.py` と `skills/dream/` に似た写しを同梱するが、写しは別々に保守する（どれかを直したら、ほかにも必要かをそのつど確かめる）。対象は Claude Code と Codex のメモリ（Cursor は組み込みのメモリが無い。Antigravity の Knowledge とクラウドのアプリは、あとの版）。
 
 ## ルール
 
@@ -29,7 +29,9 @@ Claude Code 自身の組み込みメモリ（auto memory: `~/.claude/projects/<p
 - `scripts/memory_backup.py` 控え（新しい N 件を残す）
 - `scripts/memory_apply.py` 承認された計画の適用（dry-run が既定）
 - `scripts/memory_hook.py` フックの入口（`session-start` は読み取り専用の点検と案内、`session-end` は時刻の記録だけ。書き換えない・常に終了コード0・止めるのは設定の `{"hooks": false}`）
-- `hooks/hooks.json` SessionStart / SessionEnd のフック
+- `hooks/hooks.json` SessionStart / SessionEnd のフック（session-start は `--conductor` 付き）
+- `rules/AGENTS.md` 指揮の1枚（正本。Antigravity はそのまま常時ルール）。`rules/memory-dreaming.mdc` は `scripts/conductor.py --write` で作る生成物（Cursor の常時ルール）。Claude Code は同梱の CLAUDE.md を読まないので、`memory_hook.py session-start --conductor` が短い版を毎回文脈へ渡す（同梱版には付けない）
+- `scripts/conductor.py` 指揮の1枚を入口ごとの形にする（`--write` / `--check`）
 - `skills/dream/SKILL.md` 手順書
 - `docs/scheduling.md` 夜の定期実行
 
