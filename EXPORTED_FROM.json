@@ -1,5 +1,5 @@
 {
-  "commit": "f1bc1ca5aa1a7ab582ce72c02b9b2ecbcd480814",
+  "commit": "1ebf0989a4107ef5b3c1d07ac0fff35e42c1456c",
   "files": {
     ".agents/plugins/marketplace.json": "ceda3860b9db72d456aacb12248ae6ee4f90a5c04e84ae363d95df95f52b6c9e",
     ".antigravity-plugin/plugin.json": "afbd9364f8c74ba2db8bb230c5b247b4e53917eb23d09bb216b1e05d70f4bb83",
@@ -9,6 +9,7 @@
     ".cursor-plugin/plugin.json": "807994d329eaf6b49d5df938199258e55007085bca6101b52cd2542c9f3a0862",
     ".gitattributes": "4c5cfc9c489e5008d80fb2cf2ed76f2c272a4afab1c0959ad689c556f6b847b2",
     ".github/workflows/ci.yml": "db04f573a6cab620a1dbf8d1eb45b4dfd8fc0f9de4551952ebcd7892fded7a10",
+    ".github/workflows/release.yml": "97203612b31e7f7156878323a86ac8c153fa1674133af8dc96e6ac90c1aa743b",
     ".gitignore": "ac09276b7ec462257117514f498956a3f5bd5bdbf933b0439528695a4196e5ba",
     "CHANGELOG.md": "a0e57e1667168bbc6039c1332f021aa5d5b66857c7e4aa694a3cf73295474a67",
     "CLAUDE.md": "309eed0dec58b61280142328754e48e8aad955d4a9b6f34e9401bc323355049c",
