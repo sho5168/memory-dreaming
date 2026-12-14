@@ -5,7 +5,7 @@
 
 [English](README.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
-**Um plugin que organiza com segurança a memória própria do Claude Code.** Verifica com números um índice grande demais, links quebrados, duplicatas, contradições e itens antigos, faz um backup e aplica só as mudanças que você aprovar. Depois de instalado, verifica automaticamente e só avisa quando necessário.
+**Um plugin que organiza com segurança a memória própria de agentes de IA (Claude Code e Codex).** Verifica com números um índice grande demais, links quebrados, duplicatas, contradições e itens antigos, faz um backup e aplica só as mudanças que você aprovar. Depois de instalado, verifica automaticamente e só avisa quando necessário.
 
 > Para quem não tem uma pasta de memória (como o one-memory). Cobre a memória embutida que o próprio agente escreve: Claude Code (`~/.claude/projects/<project>/memory/`) e Codex (`~/.codex/memories/`, ou em `CODEX_HOME`). A memória do Codex é gerada pelo Codex, então uma edição manual pode ser sobrescrita na próxima consolidação: ela é lida primeiro, e aplicar sempre exige sua aprovação (mesmo em `auto`). `rollout_summaries/` e `skills/` nunca são tocados. Para excluí-la, coloque `{"codex": false}` em `settings.json`. O aviso automático no início da sessão (hook) é só do Claude Code. Manifestos para Cursor e Antigravity estão incluídos, mas só se organiza a memória do Claude Code e do Codex (apps na nuvem virão em uma versão futura).
 

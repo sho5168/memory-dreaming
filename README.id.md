@@ -5,7 +5,7 @@
 
 [English](README.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
-**Plugin yang merapikan memori bawaan Claude Code dengan aman.** Memeriksa dengan angka indeks yang terlalu panjang, tautan rusak, duplikat, kontradiksi, dan item lama, membuat cadangan, lalu hanya menerapkan perubahan yang Anda setujui. Setelah dipasang, ia memeriksa otomatis dan hanya bersuara saat perlu.
+**Plugin yang merapikan memori bawaan agen AI (Claude Code dan Codex) dengan aman.** Memeriksa dengan angka indeks yang terlalu panjang, tautan rusak, duplikat, kontradiksi, dan item lama, membuat cadangan, lalu hanya menerapkan perubahan yang Anda setujui. Setelah dipasang, ia memeriksa otomatis dan hanya bersuara saat perlu.
 
 > Untuk orang yang tidak punya folder memori (seperti one-memory). Mencakup memori bawaan yang ditulis agen sendiri: Claude Code (`~/.claude/projects/<project>/memory/`) dan Codex (`~/.codex/memories/`, atau di bawah `CODEX_HOME`). Memori Codex dibuat oleh Codex, jadi suntingan manual bisa tertimpa pada konsolidasi berikutnya: terutama dibaca saja, dan penerapan selalu butuh persetujuan Anda (juga di `auto`). `rollout_summaries/` dan `skills/` tidak pernah disentuh. Untuk mengecualikannya, tulis `{"codex": false}` di `settings.json`. Pemberitahuan otomatis saat sesi dimulai (hook) hanya untuk Claude Code. Manifes untuk Cursor dan Antigravity disertakan, tetapi yang dirapikan hanya memori Claude Code dan Codex (aplikasi cloud menyusul di versi berikutnya).
 
