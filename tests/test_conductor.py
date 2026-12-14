@@ -42,6 +42,33 @@ class Conductor(unittest.TestCase):
         done = subprocess.run([sys.executable, '-X', 'utf8', str(ROOT / 'scripts' / 'conductor.py'), '--check'], cwd=str(ROOT))
         self.assertEqual(done.returncode, 0)
 
+    def test_skill_is_in_sync_with_skill_text(self):
+        self.assertTrue(conductor.skill_is_current(), '`python -X utf8 scripts/conductor.py --write` で作り直す')
+        path = ROOT / 'skills' / 'using-memory-dreaming' / 'SKILL.md'
+        text = path.read_text(encoding='utf-8')
+        self.assertEqual(text, conductor.skill_text())
+        self.assertNotIn('\r', text)
+        m = re.match(r'---\n(.*?)\n---\n', text, re.S)
+        self.assertIsNotNone(m)
+        lines = m.group(1).splitlines()
+        self.assertIn('name: using-memory-dreaming', lines)
+        self.assertEqual(path.parent.name, 'using-memory-dreaming')
+        desc = [line for line in lines if line.startswith('description:')]
+        self.assertEqual(len(desc), 1)
+        self.assertNotIn('<', desc[0])
+        self.assertNotIn('>', desc[0])
+        self.assertIn(MARK, desc[0])
+        after = text[m.end():].lstrip('\n')
+        self.assertIn('conductor.py --write', after.splitlines()[0])
+        self.assertIn(conductor.source_text().strip(), text)
+
+    def test_every_skill_is_named_in_conductor(self):
+        names = sorted(p.parent.name for p in (ROOT / 'skills').glob('*/SKILL.md'))
+        self.assertIn('using-memory-dreaming', names)
+        for name in names:
+            self.assertIn('`%s`' % name, conductor.source_text())
+            self.assertIn(name, conductor.hook_text())
+
     def test_cursor_manifest_loads_rules(self):
         data = json.loads((ROOT / '.cursor-plugin' / 'plugin.json').read_text(encoding='utf-8'))
         self.assertEqual(data.get('rules'), './rules/')

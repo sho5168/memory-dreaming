@@ -5,8 +5,10 @@ rules/AGENTS.md が、どの入口でも同じ「指揮」の正本。入口ご�
 - Cursor: rules/memory-dreaming.mdc（このスクリプトが rules/AGENTS.md から作る。alwaysApply: true）
 - Claude Code: プラグインに同梱した CLAUDE.md は読まれないため、セッション開始のフック（memory_hook.py session-start --conductor）が hook_text() を渡す
 
-    python -X utf8 scripts/conductor.py --write   rules/memory-dreaming.mdc を作り直す
-    python -X utf8 scripts/conductor.py --check   .mdc が古ければ終了コード1
+- フックが働かない入口: skills/using-memory-dreaming/SKILL.md（このスクリプトが rules/AGENTS.md から作る。名前で読み込む）
+
+    python -X utf8 scripts/conductor.py --write   rules/memory-dreaming.mdc と skills/using-memory-dreaming/SKILL.md を作り直す
+    python -X utf8 scripts/conductor.py --check   どちらかが古ければ終了コード1
 """
 import sys
 from pathlib import Path
@@ -14,11 +16,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / 'rules' / 'AGENTS.md'
 MDC = ROOT / 'rules' / 'memory-dreaming.mdc'
+SKILL_NAME = 'using-memory-dreaming'
+SKILL = ROOT / 'skills' / SKILL_NAME / 'SKILL.md'
 NAME = 'memory-dreaming'
 SECTIONS = ('役割', '手順書（スキル）の使い所', '守ること', '出力の規則')
 HOOK_SECTIONS = ('役割', '手順書（スキル）の使い所', '守ること')   # 出力の規則はフックでは渡さない
 HOOK_LIMIT = 1200
 MDC_DESCRIPTION = 'memory-dreaming の指揮（役割・手順書の使い所・守ること・出力の規則）。常に読む'
+SKILL_DESCRIPTION = ('memory-dreaming の中心の約束（指揮）。役割、スキルの使い所、守ること、出力の形をまとめて読む。'
+                     '会話の始めに「[指揮（memory-dreaming）]」のブロックが文脈に無いとき、またはこのプラグインの使い方を聞かれたときに読む')
+SKILL_NOTE = '<!-- rules/AGENTS.md から scripts/conductor.py --write で作った生成物。手で直さない -->'
 
 
 def source_text():
@@ -67,11 +74,33 @@ def mdc_text():
     return '---\ndescription: %s\nalwaysApply: true\n---\n\n%s' % (MDC_DESCRIPTION, body.lstrip('\n'))
 
 
-def is_current():
+def skill_text():
+    """フックが働かない入口で名前から読み込む手順書（skills/using-memory-dreaming/SKILL.md）の中身。"""
+    body = source_text()
+    if not body:
+        return ''
+    return '---\nname: %s\ndescription: %s\n---\n\n%s\n\n%s' % (SKILL_NAME, SKILL_DESCRIPTION, SKILL_NOTE, body.lstrip('\n'))
+
+
+def _same(path, expected):
     try:
-        return MDC.read_text(encoding='utf-8').replace('\r\n', '\n') == mdc_text()
+        return bool(expected) and path.read_text(encoding='utf-8').replace('\r\n', '\n') == expected
     except Exception:
         return False
+
+
+def is_current():
+    return _same(MDC, mdc_text())
+
+
+def skill_is_current():
+    return _same(SKILL, skill_text())
+
+
+def _write(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(str(path), 'w', encoding='utf-8', newline='\n') as handle:
+        handle.write(text)
 
 
 def main(argv=None):
@@ -81,15 +110,17 @@ def main(argv=None):
         if not text:
             sys.stderr.write('rules/AGENTS.md を読めません\n')
             return 1
-        with open(str(MDC), 'w', encoding='utf-8', newline='\n') as handle:
-            handle.write(text)
-        print('書きました: rules/memory-dreaming.mdc')
+        _write(MDC, text)
+        _write(SKILL, skill_text())
+        print('書きました: rules/memory-dreaming.mdc, skills/%s/SKILL.md' % SKILL_NAME)
         return 0
     if '--check' in argv:
-        if is_current():
-            print('rules/memory-dreaming.mdc は最新です')
+        stale = [label for label, ok in (('rules/memory-dreaming.mdc', is_current()),
+                                         ('skills/%s/SKILL.md' % SKILL_NAME, skill_is_current())) if not ok]
+        if not stale:
+            print('rules/memory-dreaming.mdc と skills/%s/SKILL.md は最新です' % SKILL_NAME)
             return 0
-        sys.stderr.write('rules/memory-dreaming.mdc が古い。`python -X utf8 scripts/conductor.py --write` で作り直す\n')
+        sys.stderr.write('%s が古い。`python -X utf8 scripts/conductor.py --write` で作り直す\n' % '、'.join(stale))
         return 1
     print(__doc__)
     return 0
