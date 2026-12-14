@@ -2,6 +2,11 @@
 
 版ごとに、新しいものを上に書きます。どの版にも「既存ユーザーへの影響」の行を必ず付けます（`なし` / `自動で移行` / `操作が必要（…手順…）` のどれか）。点検は `tests/test_changelog.py` が行います。
 
+## 1.8.0
+
+- 指揮の1枚 `rules/AGENTS.md` から、スキル `skills/using-memory-dreaming/SKILL.md` も作るようにした（`scripts/conductor.py --write` が `.mdc` と一緒に作り、`--check` が両方を点検する。`skill_text()` を追加）。フックが働かない入口でも、名前で読み込めば、役割・使い所・守ること・出力の規則をまとめて読める。手で直さない。`rules/AGENTS.md` の使い所の節に1行足した
+- 既存ユーザーへの影響: なし
+
 ## 1.7.0
 
 - 指揮の1枚 `rules/AGENTS.md`（役割・手順書の使い所・守ること・出力の規則）を足した。Cursor は `rules/memory-dreaming.mdc`（`scripts/conductor.py --write` で作る。`.cursor-plugin/plugin.json` に `"rules": "./rules/"`）、Antigravity は `rules/AGENTS.md` を常時ルールとして読む。Claude Code はプラグイン同梱の CLAUDE.md を読まないため、`hooks/hooks.json` の session-start に `--conductor` を付け、毎回、短い指揮の文（役割・使い所・守ること、1200字以内）を文脈の先頭へ足す。点検の案内が要るときは、その前に並べる。読み取り専用・終了コード0・`{"hooks": false}` で全部止まる点は変わらない。`session_start(event, host=, conductor=False)` の既定は従来どおりで、同梱版（one-memory・personal-work-agent）の呼び出しには影響しない
