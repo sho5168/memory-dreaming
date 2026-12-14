@@ -1,7 +1,7 @@
 {
   "name": "memory-dreaming",
-  "version": "1.8.0",
-  "description": "Claude Code 自身のメモリ（MEMORY.md とトピックファイル）を、安全に整えるプラグイン。点検（目次の行数超過・リンク切れ・孤立・重複・矛盾の候補・古い項目など）→ 計画 → 承認 → 適用。適用前に必ず控えを取り、ファイルは消さず archive/ へ移す。",
+  "version": "1.8.1",
+  "description": "AI エージェント自身の組み込みメモリ（Claude Code の MEMORY.md とトピックファイル、Codex の memories/）を、安全に整えるプラグイン。Claude Code・Codex・Cursor・Antigravity に入れられる。点検（目次の行数超過・リンク切れ・孤立・重複・矛盾の候補・古い項目など）→ 計画 → 承認 → 適用。適用前に必ず控えを取り、ファイルは消さず archive/ へ移す。",
   "license": "MIT",
   "author": {
     "name": "memory-dreaming maintainers"
@@ -10,6 +10,7 @@
   "keywords": [
     "memory",
     "claude-code",
+    "codex",
     "auto-memory",
     "maintenance",
     "japanese"
@@ -17,7 +18,7 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Memory Dreaming",
-    "shortDescription": "Claude Code のメモリを、控えを取って安全に整える",
+    "shortDescription": "Codex と Claude Code のメモリを、控えを取って安全に整える",
     "defaultPrompt": "メモリを整理して"
   }
 }

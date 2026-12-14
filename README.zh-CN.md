@@ -5,7 +5,7 @@
 
 [English](README.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
-**安全地整理 Claude Code 自带记忆的插件。** 用数字检查索引过长、链接失效、重复、矛盾和过时的条目，先做备份，只应用你批准的修改。 安装后会自动检查，只在需要时才出声提醒。
+**安全地整理 AI 智能体（Claude Code 和 Codex）自带记忆的插件。** 用数字检查索引过长、链接失效、重复、矛盾和过时的条目，先做备份，只应用你批准的修改。 安装后会自动检查，只在需要时才出声提醒。
 
 > 面向没有记忆文件夹（如 one-memory）的用户。处理智能体自己写入的内置记忆：Claude Code（`~/.claude/projects/<project>/memory/`）和 Codex（`~/.codex/memories/`，设置了 `CODEX_HOME` 则在其下）。Codex 的记忆由 Codex 生成，手动修改可能在它下次整合时被覆盖：以读取为主，应用每次都需要你的批准（`auto` 模式也一样）。`rollout_summaries/` 和 `skills/` 绝不触碰。要排除它，在 `settings.json` 中写 `{"codex": false}`。会话开始时的自动提示（钩子）只对 Claude Code 生效。也附带了面向 Cursor、Antigravity 的清单，但整理的对象只有 Claude Code 和 Codex 的记忆（云端应用将在以后的版本中支持）。
 

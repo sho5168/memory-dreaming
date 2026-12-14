@@ -1,6 +1,6 @@
 # CLAUDE.md — memory-dreaming
 
-Claude Code 自身の組み込みメモリ（auto memory: `~/.claude/projects/<project>/memory/` の `MEMORY.md` とトピックファイル）を、安全に整える単体の Claude Code プラグイン。単体でも公開する。記憶フォルダの夜間整理は one-memory の `dreaming` の仕事で、ここでは扱わない。one-memory と personal-work-agent は、このプラグインの `scripts/*.py` と `skills/dream/` を同梱する。設定と状態は `~/.claude/memory-dreaming/` を単体版と同梱版で共有する。
+AI エージェント自身の組み込みメモリ（Claude Code の auto memory: `~/.claude/projects/<project>/memory/` の `MEMORY.md` とトピックファイル。Codex の `~/.codex/memories/`）を、安全に整える単体のプラグイン。Claude Code・Codex・Cursor・Antigravity 向けのマニフェストを持つ（説明文は「Claude Code 専用」と読めない書き方にそろえる）。単体でも公開する。記憶フォルダの夜間整理は one-memory の `dreaming` の仕事で、ここでは扱わない。one-memory と personal-work-agent は、このプラグインの `scripts/*.py` と `skills/dream/` を同梱する。設定と状態は `~/.claude/memory-dreaming/` を単体版と同梱版で共有する。
 
 **独立したリポジトリ**: ここで直接直す（書き出しの仕組みは無い）。[one-memory](https://github.com/sho5168/one-memory) と [personal-work-agent](https://github.com/sho5168/personal-work-agent) も、このプラグインの `scripts/*.py` と `skills/dream/` に似た写しを同梱するが、写しは別々に保守する（どれかを直したら、ほかにも必要かをそのつど確かめる）。対象は Claude Code と Codex のメモリ（Cursor は組み込みのメモリが無い。Antigravity の Knowledge とクラウドのアプリは、あとの版）。
 

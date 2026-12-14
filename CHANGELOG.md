@@ -2,6 +2,11 @@
 
 版ごとに、新しいものを上に書きます。どの版にも「既存ユーザーへの影響」の行を必ず付けます（`なし` / `自動で移行` / `操作が必要（…手順…）` のどれか）。点検は `tests/test_changelog.py` が行います。
 
+## 1.8.1
+
+- 説明文を直した。マニフェスト（`.claude-plugin`・`.codex-plugin`・`.cursor-plugin`・`.antigravity-plugin`）・README（12言語）の冒頭・CLAUDE.md・CONTRIBUTING.md・SECURITY.md が「Claude Code 自身のメモリ」だけを書いていて、Claude Code 専用に読めた。いまの対象（Claude Code と Codex のメモリ）と入れられる入口（Claude Code・Codex・Cursor・Antigravity）に合わせた。キーワードに `codex` を足した。動きは変わらない
+- 既存ユーザーへの影響: なし
+
 ## 1.8.0
 
 - 指揮の1枚 `rules/AGENTS.md` から、スキル `skills/using-memory-dreaming/SKILL.md` も作るようにした（`scripts/conductor.py --write` が `.mdc` と一緒に作り、`--check` が両方を点検する。`skill_text()` を追加）。フックが働かない入口でも、名前で読み込めば、役割・使い所・守ること・出力の規則をまとめて読める。手で直さない。`rules/AGENTS.md` の使い所の節に1行足した

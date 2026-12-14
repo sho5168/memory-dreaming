@@ -5,7 +5,7 @@
 
 [English](README.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
-**安全地整理 Claude Code 內建記憶的外掛。** 以數字檢查索引過長、連結失效、重複、矛盾與過時的項目，先做備份，只套用你核准的修改。 安裝後會自動檢查，只在需要時才出聲提醒。
+**安全地整理 AI 代理（Claude Code 與 Codex）內建記憶的外掛。** 以數字檢查索引過長、連結失效、重複、矛盾與過時的項目，先做備份，只套用你核准的修改。 安裝後會自動檢查，只在需要時才出聲提醒。
 
 > 適合沒有記憶資料夾（如 one-memory）的使用者。處理代理自己寫入的內建記憶：Claude Code（`~/.claude/projects/<project>/memory/`）與 Codex（`~/.codex/memories/`，設定了 `CODEX_HOME` 則在其下）。Codex 的記憶由 Codex 產生，手動修改可能在它下次整合時被覆蓋：以讀取為主，套用每次都需要你的核准（`auto` 模式也一樣）。`rollout_summaries/` 與 `skills/` 絕不碰。要排除它，請在 `settings.json` 寫入 `{"codex": false}`。工作階段開始時的自動提示（hook）只適用於 Claude Code。也附有 Cursor、Antigravity 的資訊清單，但整理的對象只有 Claude Code 與 Codex 的記憶（雲端應用程式將在之後的版本支援）。
 
