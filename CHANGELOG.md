@@ -2,6 +2,12 @@
 
 版ごとに、新しいものを上に書きます。どの版にも「既存ユーザーへの影響」の行を必ず付けます（`なし` / `自動で移行` / `操作が必要（…手順…）` のどれか）。点検は `tests/test_changelog.py` が行います。
 
+## 1.9.0
+
+- 手順書 `skills/dream/SKILL.md` の計画の方針に、「進行中の1つの仕事についての複数のノートを1つのトピックノートへ統合するとき」の見出しの案を足した（目的 / 制約と好み / 進み具合（済み・途中・止まっている）/ 決めたこと / 次の一歩 / 欠かせない文脈。当てはまるものだけ使う）。あわせて、正確なパス・関数名・エラー文・利用者の要望と未解決の依頼を残す、書かれていないことは足さない、もう当てはまらない細部は落とす、という規則を明記した。見出しは Microsoft Freehand（MIT）の要約の形に倣う。コードは写していない
+- CLAUDE.md のルールに、モデルが読む文（`rules/AGENTS.md`・SKILL.md・`memory_hook.py --conductor` のフック文）は別の作業のついでに変えず、専用の PR で変える、を足した
+- 既存ユーザーへの影響: なし
+
 ## 1.8.1
 
 - 説明文を直した。マニフェスト（`.claude-plugin`・`.codex-plugin`・`.cursor-plugin`・`.antigravity-plugin`）・README（12言語）の冒頭・CLAUDE.md・CONTRIBUTING.md・SECURITY.md が「Claude Code 自身のメモリ」だけを書いていて、Claude Code 専用に読めた。いまの対象（Claude Code と Codex のメモリ）と入れられる入口（Claude Code・Codex・Cursor・Antigravity）に合わせた。キーワードに `codex` を足した。動きは変わらない
