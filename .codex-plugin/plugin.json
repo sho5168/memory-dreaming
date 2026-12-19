@@ -1,6 +1,6 @@
 {
   "name": "memory-dreaming",
-  "version": "1.10.0",
+  "version": "1.10.1",
   "description": "AI エージェント自身の組み込みメモリ（Claude Code の MEMORY.md とトピックファイル、Codex の memories/）を、安全に整えるプラグイン。Claude Code・Codex・Cursor・Antigravity に入れられる。点検（目次の行数超過・リンク切れ・孤立・重複・矛盾の候補・古い項目など）→ 計画 → 承認 → 適用。適用前に必ず控えを取り、ファイルは消さず archive/ へ移す。",
   "license": "MIT",
   "author": {

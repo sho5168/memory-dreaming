@@ -2,6 +2,11 @@
 
 版ごとに、新しいものを上に書きます。どの版にも「既存ユーザーへの影響」の行を必ず付けます（`なし` / `自動で移行` / `操作が必要（…手順…）` のどれか）。点検は `tests/test_changelog.py` が行います。
 
+## 1.10.1
+
+- 外部レビューで見つかった不具合の修正。Codex のメモリで、セッション開始の点検が、Codex にはない目次の行数・バイトの上限を当てて間引きを外し、誤って警告していたのを直した。あわせて、Codex が整理の対象にしないフォルダ・ファイル（`rollout_summaries/`・`skills/`・`raw_memories.md`・`memory_summary.md`）を、メモリの大きさの見積もりに数えないようにした。Claude Code のメモリの動きは変えていない。モデルが読む文は変えていない
+- 既存ユーザーへの影響: なし
+
 ## 1.10.0
 
 - モデルが読む文（`rules/AGENTS.md`・`skills/*/SKILL.md`・`memory_hook.py --conductor` が渡すフック文、およびそこから作る `rules/memory-dreaming.mdc`・`skills/using-memory-dreaming/SKILL.md`）から、強い言い方（「必ず」と、強調の太字 `**…**`）を減らし、規則に短い理由を添えた。安全の約束（控え・archive・dry-run・承認の印）の中身は変えない。`tests/test_calm_wording.py` を足し、強い言い方を増やさないよう点検する（許す数は 0）。動きは変わらない
